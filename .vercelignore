@@ -1,0 +1,7 @@
+# Keep non-web material out of the deployment. Everything else (samples/,
+# docs/, gas/, tools/derive.js) is served — the starter page links to it.
+data/
+tools/*
+!tools/derive.js
+_test-*.html
+__pycache__/

@@ -1,0 +1,10 @@
+# Prize-Giving Console
+# Crawling is allowed everywhere ON PURPOSE: console.html carries a
+# <meta name="robots" content="noindex"> and a crawler must be able to fetch
+# the page to read it. Blocking it here instead would leave the URL eligible
+# to appear in results via external links, with no way to say "do not index".
+User-agent: *
+Allow: /
+
+# The ceremony console holds a school's student data. It is noindex'd in the
+# page itself; never link to a live one publicly.

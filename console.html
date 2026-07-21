@@ -1,0 +1,1515 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>頒獎典禮系統 Prize-Giving Console</title>
+<!-- This FILE holds no data (DATA is null; ?demo=1 loads fictional samples),
+     but a school's deployed copy RENDERS its real roster once an event loads.
+     Search engines execute JavaScript, so on a deployment with no gate passcode
+     a crawler would index real student names — and the unshared URL is itself
+     part of the perimeter. Hence: never index this page. The demo is promoted
+     from index.html, which IS indexed and explains what this is.
+     robots.txt allows crawling on purpose, so this tag can actually be read. -->
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="same-origin">
+<meta name="theme-color" content="#1f4e79">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8F%86%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f5f4f1; --card:#ffffff; --ink:#17181c; --muted:#6d7480; --line:#e3e1da; --line2:#d4d1c8;
+  --navy:#1f4e79; --navy2:#173a5c; --red:#c8102e; --good:#1b7a48; --warn:#96690f;
+  --chip:#eeece7; --dark:#14161a; --darkink:#f2f3f5;
+  --r:6px; --rs:4px;
+}
+:root[data-theme="dark"]{
+  --bg:#101114; --card:#191b1f; --ink:#e8eaed; --muted:#8b93a1; --line:#282b31; --line2:#33373f;
+  --navy:#5b93cc; --navy2:#4a7cb0; --chip:#22252b; --dark:#0b0c0e; --darkink:#f2f3f5;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+  --bg:#101114; --card:#191b1f; --ink:#e8eaed; --muted:#8b93a1; --line:#282b31; --line2:#33373f;
+  --navy:#5b93cc; --navy2:#4a7cb0; --chip:#22252b; --dark:#0b0c0e; --darkink:#f2f3f5;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.5 "Segoe UI",-apple-system,BlinkMacSystemFont,"Noto Sans HK","PingFang HK",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
+button{font:inherit;cursor:pointer;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px 90px}
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line)}
+.top .row{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:9px 14px}
+.brandmark{width:26px;height:26px;border:1.5px solid var(--ink);border-radius:var(--rs);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;letter-spacing:.5px;flex-shrink:0}
+.top .ttl{font-weight:700;font-size:13px;letter-spacing:.6px;text-transform:uppercase;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iconbtn{background:transparent;border:1px solid var(--line2);border-radius:var(--rs);padding:6px 10px;font-size:13px;font-weight:600;min-height:34px;display:flex;align-items:center;gap:5px}
+.iconbtn:active{background:var(--chip)}
+.savepill{font-size:11px;color:var(--good);width:14px;text-align:center}
+/* ---------- ON AIR strip ---------- */
+.air{position:sticky;top:53px;z-index:19;background:var(--dark);color:var(--darkink)}
+.airprog{height:3px;background:rgba(255,255,255,.14)}
+.airprog>div{height:100%;background:var(--red);transition:width .3s}
+.airrow{max-width:760px;margin:0 auto;display:flex;align-items:stretch;gap:0}
+.step{background:transparent;border:0;border-left:1px solid rgba(255,255,255,.12);color:var(--darkink);width:52px;font-size:20px;flex-shrink:0;opacity:.9}
+.step:first-child{border-left:0;border-right:1px solid rgba(255,255,255,.12)}
+.step:disabled{opacity:.25}
+.step:active{background:rgba(255,255,255,.08)}
+.aircue{flex:1;min-width:0;text-align:center;padding:7px 8px 8px}
+.airk{font-size:10px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;opacity:.75;display:flex;align-items:center;justify-content:center;gap:6px}
+.airk .dot{width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block;animation:blink 1.6s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.airk.preview{color:#f0b429;opacity:1}
+.airk .golive{background:var(--red);color:#fff;border:0;border-radius:3px;font-size:10px;font-weight:800;letter-spacing:1px;padding:2px 8px;text-transform:uppercase}
+.airt{font-weight:800;font-size:16px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.airt.flash{animation:aflash .9s ease}
+@keyframes aflash{0%{color:#ffd34d}100%{color:inherit}}
+.airpn{font-size:11px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.strip{font-size:12.5px;font-weight:600;padding:6px 14px;color:#fff;background:var(--red)}
+.strip.amber{background:#7a5a10}
+.strip .in{max-width:760px;margin:0 auto}
+/* ---------- type ---------- */
+h1{font-size:21px;margin:20px 2px 4px;letter-spacing:-.2px}
+h2{font-size:12px;margin:26px 2px 8px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);font-weight:700}
+.sub{color:var(--muted);font-size:13px;margin:0 2px}
+.mut{color:var(--muted)}
+/* ---------- cards ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:10px 0}
+.card.tap{cursor:pointer}
+.card.tap:active{background:var(--chip)}
+.card.alert{border-left:3px solid var(--red)}
+.card.live{border-left:3px solid var(--navy)}
+/* ---------- pills / chips ---------- */
+.pill{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line2);border-radius:3px;padding:2px 8px;font-size:11.5px;font-weight:600;color:var(--muted);background:transparent}
+.pill.b{background:var(--navy);border-color:var(--navy);color:#fff}
+.pill.a{background:var(--red);border-color:var(--red);color:#fff}
+.pill.g{background:var(--good);border-color:var(--good);color:#fff}
+.pill.w{color:var(--warn);border-color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.k{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--navy);color:#fff;border:1px solid var(--navy);border-radius:var(--rs);padding:11px 16px;font-weight:700;font-size:14px;min-height:44px}
+.btn:active{background:var(--navy2)}
+.btn.sec{background:transparent;color:var(--ink);border-color:var(--line2)}
+.btn.sec:active{background:var(--chip)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.btnrow .btn{flex:1;min-width:110px}
+/* ---------- rows ---------- */
+.lrow{display:flex;align-items:center;gap:11px;padding:10px 2px;border-top:1px solid var(--line)}
+.lrow:first-child{border-top:0}
+.lrow.absrow .n{text-decoration:line-through;color:var(--muted)}
+.lrow.pendrow{background:color-mix(in srgb,var(--warn) 12%,transparent)}
+.lrow.pendrow .sitime{color:var(--warn);font-weight:700}
+.seatnum{min-width:40px;height:40px;border:1.5px solid var(--ink);border-radius:var(--rs);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex-shrink:0;background:var(--card)}
+.seatnum.sm{min-width:36px;height:36px;font-size:14px}
+.seatnum.abs{border-color:var(--red);color:var(--red)}
+.nm{flex:1;min-width:0;cursor:pointer}
+.nm .n{font-weight:600;font-size:14.5px}
+.nm .s{color:var(--muted);font-size:12px}
+/* one-line row: name (ellipsis) left, meta pinned right — keeps lineup lists compact */
+.nm .one{display:flex;align-items:baseline;gap:8px}
+.nm .one .nmtxt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:14.5px}
+.nm .one .meta{flex-shrink:0;color:var(--muted);font-size:11.5px;white-space:nowrap}
+.nm .multi{font-size:12px;color:var(--warn);font-weight:600;margin-top:1px}
+.multi.urgent{display:inline-block;color:#fff;background:var(--red);border-radius:4px;padding:4px 9px;margin-top:4px;cursor:pointer;animation:ublink .9s step-end infinite}
+.multi.urgent.acked{animation:none;background:var(--warn);color:#fff}
+@keyframes ublink{0%,100%{opacity:1}50%{opacity:.3}}
+/* ---------- sign-in ---------- */
+.sicheck{width:22px;height:22px;accent-color:var(--good);flex-shrink:0;cursor:pointer}
+.sitime{font-size:10.5px;color:var(--muted);min-width:38px;text-align:center;flex-shrink:0}
+/* ---------- seat map ---------- */
+.maprow{display:flex;gap:2px;align-items:center;margin:2px 0}
+.maplab{width:26px;font-size:9px;font-weight:800;color:var(--muted);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mapcells{flex:1;display:grid;gap:2px;min-width:0}
+.seatcell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:8.5px;border:1px solid var(--line);border-radius:2px;color:var(--muted);background:var(--card);min-width:0;min-height:0;cursor:pointer;overflow:hidden}
+.seatcell.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.seatcell.abs{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.seatcell.si{background:var(--good);border-color:var(--good);color:#fff;font-weight:700}
+.seatcell.blank{background:#f0b429;border-color:#f0b429;color:#3a2b00;font-weight:800}
+.seatcell.exc{background:var(--warn);border-color:var(--warn);color:#fff;font-weight:700}
+.seatcell.empty{cursor:default;color:transparent;padding:0}
+.maplab.end{min-width:50px;padding:0 5px;font-weight:700;letter-spacing:0;justify-content:flex-end;flex-shrink:0}
+.stagelab{text-align:center;font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);border:1px solid var(--line2);border-radius:3px;padding:4px;margin-bottom:8px}
+.mapbox{overflow-x:auto}
+/* single-row mini seat map on the student card */
+.minimap{display:flex;gap:2px;margin-top:5px;overflow-x:auto;padding-bottom:2px}
+.minimap .seatcell{flex:0 0 auto;width:23px;height:23px;font-size:8px}
+.minimap .seatcell.me{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:800;box-shadow:0 0 0 2px var(--ink)}
+/* 3-state attendance control (present / excused / absent) */
+.statusset{display:flex;gap:4px;flex-shrink:0}
+.stbtn{width:32px;height:34px;border:1.5px solid var(--line2);border-radius:var(--rs);background:transparent;font-weight:800;font-size:13px;color:var(--muted)}
+.stbtn.p.on{background:var(--good);border-color:var(--good);color:#fff}
+.stbtn.e.on{background:var(--warn);border-color:var(--warn);color:#fff}
+.stbtn.a.on{background:var(--red);border-color:var(--red);color:#fff}
+.seatnum.exc{border-color:var(--warn);color:var(--warn)}
+.strike{text-decoration:line-through;color:var(--muted)}
+.tick{width:34px;height:34px;border-radius:var(--rs);border:1.5px solid var(--line2);background:transparent;flex-shrink:0;font-weight:800;font-size:14px}
+.tick.on{background:var(--good);border-color:var(--good);color:#fff}
+.tgl{border:1px solid;border-radius:var(--rs);padding:7px 12px;font-weight:700;font-size:12.5px;min-height:34px;flex-shrink:0;background:transparent}
+.tgl.pres{color:var(--good);border-color:var(--good)}
+.tgl.abs{background:var(--red);border-color:var(--red);color:#fff}
+/* ---------- role list ---------- */
+.role{display:flex;align-items:center;gap:13px;padding:14px 2px;border-top:1px solid var(--line);cursor:pointer}
+.role:first-child{border-top:0}
+.role:active{background:var(--chip)}
+.mono{width:40px;height:40px;border:1.5px solid var(--ink);border-radius:var(--rs);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;letter-spacing:1px;flex-shrink:0}
+.role .t{font-weight:700;font-size:15px}
+.role .d{color:var(--muted);font-size:12.5px}
+.role .arr{color:var(--muted);font-size:16px}
+/* ---------- stats ---------- */
+.stats{display:flex;border:1px solid var(--line);border-radius:var(--r);background:var(--card);margin:12px 0}
+.stats>div{flex:1;text-align:center;padding:12px 6px;border-left:1px solid var(--line)}
+.stats>div:first-child{border-left:0}
+.stats .v{font-size:22px;font-weight:800;letter-spacing:-.5px}
+/* ---------- search ---------- */
+.search{width:100%;font-size:17px;padding:13px 15px;border-radius:var(--r);border:1.5px solid var(--line2);background:var(--card);color:var(--ink)}
+.search:focus{outline:none;border-color:var(--navy)}
+/* ---------- big seat ---------- */
+.bigseat{text-align:center;padding:22px 14px}
+.bigseat .v{font-size:68px;font-weight:800;line-height:1;letter-spacing:-2px;margin:6px 0}
+.bigseat .row{font-size:15px;color:var(--muted)}
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th,.tbl td{text-align:left;padding:7px 8px;border-top:1px solid var(--line)}
+.tbl th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.tbl .pop{cursor:pointer;border-bottom:1px dotted var(--muted)}
+/* ---------- MC read list ---------- */
+.script{font-size:15.5px;line-height:1.75;font-family:Georgia,"Times New Roman","Noto Serif HK",serif}
+.readlist{list-style:none;margin:4px 0 0;padding:0;counter-reset:rd}
+.readlist li{counter-increment:rd;display:flex;align-items:baseline;gap:10px;padding:7px 2px;border-top:1px solid var(--line);font-family:Georgia,"Times New Roman","Noto Serif HK",serif;font-size:16.5px}
+.readlist li:first-child{border-top:0}
+.readlist li::before{content:counter(rd);font:700 11px/1.6 "Segoe UI",sans-serif;color:var(--muted);min-width:18px;text-align:right}
+.readlist .cls{font:700 12.5px/1.6 "Segoe UI",sans-serif;color:var(--muted);min-width:44px}
+.readlist .eng{color:var(--muted);font-size:14px}
+.readlist li.abs .rn,.readlist li.abs .eng{text-decoration:line-through;color:var(--muted)}
+.skiptag{font:800 10px/1 "Segoe UI",sans-serif;letter-spacing:.8px;color:#fff;background:var(--red);border-radius:3px;padding:3px 6px;text-transform:uppercase}
+/* ---------- modal ---------- */
+#modalwrap{position:fixed;inset:0;z-index:50;display:none}
+#modalwrap.open{display:block}
+.mback{position:absolute;inset:0;background:rgba(10,12,16,.5)}
+.modal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);max-height:84vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 24px 64px rgba(0,0,0,.3);padding:18px}
+.mhead{display:flex;align-items:start;gap:10px}
+.mhead .t{flex:1;font-weight:800;font-size:17px}
+.mclose{background:transparent;border:1px solid var(--line2);border-radius:var(--rs);width:34px;height:34px;font-size:14px;flex-shrink:0}
+.mseat{display:flex;gap:14px;align-items:center;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:var(--r)}
+.mseat .v{font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1}
+.award-status{width:24px;text-align:center;font-size:14px;flex-shrink:0;font-weight:800}
+/* ---------- misc ---------- */
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}
+.kv:first-child{border-top:0}
+.kv .kk{color:var(--muted)}
+.divider{height:1px;background:var(--line);margin:10px 0}
+.center{text-align:center}
+.stack>*+*{margin-top:8px}
+.tabs{display:flex;gap:5px;overflow-x:auto;padding:4px 0;margin:8px 0;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{white-space:nowrap;background:transparent;border:1px solid var(--line2);color:var(--ink);border-radius:3px;padding:7px 12px;font-weight:600;font-size:12.5px}
+.tabs button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:13.5px}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.ordno{display:inline-block;font:800 10.5px/1 "Segoe UI",sans-serif;color:var(--navy);border:1px solid var(--navy);border-radius:3px;padding:2px 5px;margin-left:6px;vertical-align:1px;letter-spacing:.3px}
+.foot{display:flex;gap:9px;flex-wrap:wrap;align-items:center;justify-content:center;margin:22px 2px 0;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.foot a{color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:5px;font-weight:600}
+.foot a:hover{color:var(--navy)}
+.readlist .ordno{margin-left:8px}
+.rowlab{font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-top:12px;padding-bottom:4px;border-bottom:1px solid var(--line2)}
+/* passcode gate */
+#gate{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+#gate .box{width:min(340px,92vw);text-align:center}
+#gate input{text-align:center;letter-spacing:8px;font-weight:800;font-size:22px}
+</style>
+</head>
+<body>
+<div class="top"><div class="row">
+  <button class="iconbtn" data-act="home" title="Home" style="font-weight:700">⌂ Home</button>
+  <div class="ttl" id="topttl">Prize-Giving</div>
+  <span class="savepill" id="savepill"></span>
+  <button class="iconbtn" data-act="gsearch" title="Find student"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="10.5" cy="10.5" r="7"/><line x1="16" y1="16" x2="21" y2="21"/></svg></button>
+  <button class="iconbtn" data-act="lang" id="langbtn">中</button>
+  <button class="iconbtn" data-act="theme" title="Theme">◐</button>
+</div></div>
+<div class="air" id="nowbar" style="display:none">
+  <div class="airprog"><div id="pbar" style="width:0%"></div></div>
+  <div class="airrow">
+    <button class="step" id="stepb" data-act="stepback">‹</button>
+    <div class="aircue">
+      <div class="airk" id="airk"></div>
+      <div class="airt" id="nowtxt"></div>
+      <div class="airpn" id="pntxt"></div>
+    </div>
+    <button class="step" id="stepf" data-act="stepfwd">›</button>
+  </div>
+  <div id="alerts"></div>
+</div>
+<div class="wrap"><div id="view"></div></div>
+<div id="modalwrap"><div class="mback" data-close="1"></div><div class="modal" id="modalbox"></div></div>
+
+<script>
+/* ---------- deployment config + baked data markers ----------
+   The repo file ships DATA=null (runtime fetch of the active event) and
+   mode 'auto' (same-origin /api — the Vercel deployment). The starter's
+   LOCAL build replaces both markers: DATA with the event JSON, CONFIG with
+   {mode:'local', ...}. The GAS backend replaces CONFIG with
+   {mode:'gas', apiBase:<exec url>, pollMs:5000} when serving this file. */
+const CONFIG = /*__CONFIG__*/{mode:'auto'}/*__CONFIG__*/;
+let DATA = /*__DATA__*/null/*__DATA__*/;
+
+/* ---------- API adapter: ONE fetch engine for Vercel and GAS ----------
+   Vercel:  {base}/api/state?...        GAS: {exec}?api=state&...
+   All POSTs are text/plain JSON strings — a CORS-"simple" request both
+   backends parse, so no preflight anywhere. ?api=<base> in the page URL
+   overrides the base (persisted to localStorage 'pg:apiBase'). */
+/* ?demo=1 (large) / ?demo=small — run the console on the repo's fictional
+   sample data with no backend at all, so anyone can look around first. */
+const DEMO=(()=>{try{return new URLSearchParams(location.search).get('demo');}catch(e){return null;}})();
+let DEMO_MODE=false;
+
+const API=(()=>{
+  let override=null; try{override=new URLSearchParams(location.search).get('api');}catch(e){}
+  let base='';
+  try{ if(override){localStorage.setItem('pg:apiBase',override);} base=override||localStorage.getItem('pg:apiBase')||CONFIG.apiBase||''; }
+  catch(e){ base=CONFIG.apiBase||''; }
+  const gas=CONFIG.mode==='gas'||/\/exec(\?|$)/.test(base);
+  const on=CONFIG.mode!=='local';
+  const url=(name,params)=>{
+    const u=gas?base:(base+'/api/'+name);
+    const all=Object.assign(gas?{api:name}:{},params||{});
+    const q=Object.entries(all).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+    return q?u+(u.includes('?')?'&':'?')+q:u;
+  };
+  // surface the backend's own error text — "HTTP 503" alone tells a teacher nothing
+  const explain=async(r)=>{let m='HTTP '+r.status;try{const j=await r.clone().json();if(j&&j.error)m=j.error;}catch(e){}return new Error(m);};
+  const get=async(name,params)=>{const r=await fetch(url(name,params),{cache:'no-store'});if(!r.ok)throw await explain(r);return r.json();};
+  const post=async(name,body)=>{const r=await fetch(url(name),{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});if(!r.ok)throw await explain(r);return r.json();};
+  return {on,gas,base,get,post};
+})();
+
+/* ---------- indexes (all filled by initData) ---------- */
+let ITEMS,ITEM_BY_ID,STUDENTS,STAGE_STUDENTS,BY_SEAT,BY_UID,CUES,CUE_OF_ITEM;
+let META={},EVENT_ID='local',HOSTED=false,OFFLINE_COPY=false;
+const uidOf = s=> (String(s.cls)+String(s.no)).replace(/\s+/g,'').toUpperCase();
+function cues(){
+  const c=[{id:'open',kind:'segment',label:'Opening 開場',sub:'Flag-raising · School Song · Principal Address'}];
+  // read-out awards (kind 'others': recipients with no class — staff/guests)
+  // render as 'staff' cues; everything sits in Awards-sheet rundown order.
+  ITEMS.forEach(it=>c.push({id:'award:'+it.id,kind:it.kind==='others'?'staff':'award',itemId:it.id,label:it.kind==='others'?it.name:(it.id+' · '+it.name),presenter:it.presenter}));
+  c.push({id:'close',kind:'segment',label:'Closing 閉幕',sub:'Student Representative · Dismissal'});
+  return c;
+}
+function initData(data,id){
+  DATA=data;META=data.meta||{};
+  EVENT_ID=String(id||META.id||'local');
+  ITEMS=data.items||[];
+  ITEMS.forEach(it=>{
+    if(!it.kind)it.kind='student';
+    (it.members||[]).forEach(m=>{if(m.rep===undefined)m.rep=true;});
+    // stage = the members every ops view works with (representatives, students);
+    // others = read-out recipients (no class) the MC reads.
+    it.stage=(it.members||[]).filter(m=>m.rep&&!m.isOther);
+    it.others=(it.members||[]).filter(m=>m.isOther&&m.rep);
+  });
+  ITEM_BY_ID=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+  STUDENTS=data.students||[];
+  STAGE_STUDENTS=STUDENTS.filter(s=>(s.goCount||0)>0); // only reps sit in reserved seats / get tracked
+  BY_SEAT=Object.fromEntries(STUDENTS.filter(s=>s.seat!=null).map(s=>[s.seat,s]));
+  BY_UID=Object.fromEntries(STUDENTS.map(s=>[uidOf(s),s]));
+  CUES=cues();
+  CUE_OF_ITEM={};CUES.forEach((c,i)=>{if(c.itemId)CUE_OF_ITEM[c.itemId]=i;});
+  KEY='pg:'+EVENT_ID+':s'; STAGE_KEY='pg:'+EVENT_ID+':stage'; GATE_KEY='pg:'+EVENT_ID+':gate';
+  S=load();
+  try{STAGE=JSON.parse(localStorage.getItem(STAGE_KEY)||'{}')||{};}catch(e){STAGE={};}
+  try{ if(bc)bc.close(); bc=new BroadcastChannel(KEY); bc.onmessage=onExternal; }catch(e){bc=null;}
+}
+
+/* ---------- state (localStorage keys are per event id) ---------- */
+let KEY='pg:local:s', STAGE_KEY='pg:local:stage', GATE_KEY='pg:local:gate';
+const DEF=()=>({role:null,lang:'zh',theme:'auto',now:0,started:null,prep:{},status:{},signin:{},lined:{},photo:{},ack:{},mapflip:false});
+let S = null;
+/* per-device preview override: any role may step fwd/back without moving LIVE.
+   A coordinator advance (any tab) snaps every view back to LIVE. */
+let OV = null;
+const eff = ()=> OV==null ? S.now : OV;
+function load(){try{
+  const o=Object.assign(DEF(),JSON.parse(localStorage.getItem(KEY)||'{}'));
+  if(!o.status)o.status={};
+  return o;
+}catch(e){return DEF()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(S));flashSaved();try{bc&&bc.postMessage({t:'sync'})}catch(e){}pushShared();}
+function onExternal(){const prev=S.now;S=load();if(S.now!==prev)OV=null;render();}
+let bc=null;
+window.addEventListener('storage',e=>{if(e.key===KEY)onExternal();});
+let savedT; function flashSaved(){const p=document.getElementById('savepill');if(!p)return;p.textContent='✓';clearTimeout(savedT);savedT=setTimeout(()=>p.textContent='',1200);}
+
+/* ---------- cross-device live sync (via the API adapter; disabled in local mode) ---------- */
+const SHARED_KEYS=['now','started','prep','status','signin','lined','photo','ack'];
+const SYNC={rev:-1,base:null,on:false};
+function sharedSnap(){const o={};for(const k of SHARED_KEYS)o[k]=S[k];return JSON.parse(JSON.stringify(o));}
+function applyShared(sh){for(const k of SHARED_KEYS){if(k==='now')S.now=sh.now||0;else if(k==='started')S.started=sh.started||null;else S[k]=sh[k]||{};}localStorage.setItem(KEY,JSON.stringify(S));}
+function diffOps(a,b){const ops=[];
+  if((a.now||0)!==(b.now||0))ops.push({m:'now',v:b.now||0});
+  if((a.started||null)!==(b.started||null))ops.push({m:'started',v:b.started||null});
+  for(const m of ['prep','status','signin','lined','photo','ack']){const x=a[m]||{},y=b[m]||{};
+    for(const k of new Set([...Object.keys(x),...Object.keys(y)]))if(JSON.stringify(x[k])!==JSON.stringify(y[k]))ops.push({m,k,v:(y[k]===undefined||y[k]===false)?null:y[k]});}
+  return ops;}
+async function pushShared(){if(!API.on||SYNC.base==null)return;const cur=sharedSnap(),ops=diffOps(SYNC.base,cur);if(!ops.length)return;
+  try{const j=await API.post('state',{e:EVENT_ID,ops});SYNC.base=cur;if(j&&typeof j.rev==='number')SYNC.rev=j.rev;SYNC.on=true;}catch(e){}}
+async function pullShared(){if(!API.on)return;try{await pushShared();
+  const jr=await API.get('state',{r:1,e:EVENT_ID});if(!jr||typeof jr.rev!=='number')return;SYNC.on=true;
+  // every device follows an event switch within one poll
+  if(HOSTED&&jr.active&&jr.active!==EVENT_ID){rebootstrap();return;}
+  if(SYNC.base!=null&&jr.rev===SYNC.rev)return;
+  const j=await API.get('state',{e:EVENT_ID});if(!j||typeof j.rev!=='number')return;
+  if(SYNC.base==null){applyShared(j.shared);SYNC.rev=j.rev;SYNC.base=sharedSnap();render();return;}
+  const pn=S.now;applyShared(j.shared);SYNC.rev=j.rev;SYNC.base=sharedSnap();if(S.now!==pn)OV=null;render();}catch(e){}}
+let syncTimer=null;
+function startSync(){if(!API.on||DEMO_MODE)return;pullShared();if(!syncTimer)syncTimer=setInterval(pullShared,CONFIG.pollMs||2500);}
+
+/* ---------- sign-in staging (registration: tick locally, push only on Commit) ----------
+   STAGE lives in its own localStorage key — NOT in SHARED_KEYS — so the poll
+   never clobbers un-committed ticks. Sign-in NEVER touches attendance status;
+   only the coordinator's Confirm moves signed-in students to Present. */
+let STAGE={};
+function saveStage(){try{localStorage.setItem(STAGE_KEY,JSON.stringify(STAGE));}catch(e){}}
+function signedEff(uid){return (uid in STAGE)?!!STAGE[uid]:!!S.signin[uid];}   // committed OR staged
+function stageCount(){return Object.keys(STAGE).filter(u=>STAGE[u]!==!!S.signin[u]).length;}
+
+/* ---------- passcode gate — REAL protection, not a UI curtain ----------
+   Hosted (GAS / Vercel): the backend holds the code. It never sends it, and
+   returns NO event data until the correct code is supplied — so reading the
+   page source or the network log reveals nothing.
+   Local single file: the payload is AES-GCM encrypted with a key derived from
+   the passcode (PBKDF2-SHA256). The file contains ciphertext only; the gate
+   IS the decryption step.
+   No passcode configured = no gate (the data is then plainly readable). */
+function startApp(){render();startSync();}
+
+const b64e=u8=>{let s='';const c=0x8000;for(let i=0;i<u8.length;i+=c)s+=String.fromCharCode.apply(null,u8.subarray(i,i+c));return btoa(s);};
+const b64d=s=>{const bin=atob(s);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return u8;};
+async function deriveKey(pass,salt,iters,usage){
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iters,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,usage);
+}
+async function decryptPayload(enc,pass){
+  const key=await deriveKey(pass,b64d(enc.salt),enc.it||250000,['decrypt']);
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(enc.iv)},key,b64d(enc.ct));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+/* The verifier proves to the backend that we know the passcode without ever
+   sending it. Fixed published salt, so it cannot decrypt anything. */
+async function makeVerifier(pass){
+  const salt=new TextEncoder().encode('pg-gate-verifier-v1');
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},km,256);
+  return b64e(new Uint8Array(bits));
+}
+/* One place that turns a hosted reply into usable event data: a plaintext
+   event answers with {data}, an end-to-end encrypted one with {enc}, which
+   only this browser (holding the passcode) can open. */
+async function payloadOf(j,pass){
+  if(j.data) return j.data;
+  if(j.enc){
+    if(!(window.crypto&&crypto.subtle)) throw new Error('此瀏覽器不支援解密 WebCrypto unavailable');
+    return decryptPayload(j.enc,pass);
+  }
+  throw new Error('活動沒有資料 event has no payload');
+}
+
+/* mode: 'local-enc' (decrypt here) · 'server' (backend verifies) · 'demo'
+   DEMO ONLY: the demo gate prints its own passcode on screen so a visitor can
+   walk through the door. Nothing in the product does this — a real event's
+   passcode exists only in the school's backend or in the encrypted file. */
+function showGate(mode,info){
+  info=info||{};
+  const g=document.createElement('div');g.id='gate';
+  const demo=(mode==='demo');
+  g.innerHTML=`<div class="box">
+    <div class="brandmark" style="margin:0 auto 14px;width:46px;height:46px;font-size:16px">PG</div>
+    <div style="font-weight:800;font-size:18px">${esc(info.event||'頒獎典禮系統')}</div>
+    ${info.school?`<div class="mut" style="font-size:13px;margin-top:2px">${esc(info.school)}</div>`:''}
+    <p class="sub" style="margin:10px 0 4px">請輸入密碼 Enter passcode</p>
+    <input id="gatein" class="search" type="password" autocomplete="off" placeholder="••••">
+    <div id="gateerr" class="hint" style="color:var(--red);height:16px;margin-top:6px"></div>
+    <button class="btn" id="gatego" style="width:100%;margin-top:6px">進入 Enter</button>
+    <div class="mut" style="font-size:12.5px;margin-top:12px;line-height:1.6">
+      工作人員需先輸入密碼,以防學生資料外洩;教師可自行於後台更改密碼。
+      <div style="margin-top:3px">Staff enter a passcode so student data stays private; teachers can change it in the admin page.</div>
+    </div>
+    ${demo?`<div class="card" style="margin-top:12px;text-align:left;border-left:3px solid var(--navy)">
+      <span class="k">▶ 示範模式 Demo mode</span>
+      <div style="font-size:13.5px;margin-top:4px">示範密碼 Demo passcode:
+        <b style="font-size:16px;letter-spacing:1px">${esc(info.demoCode||'')}</b>
+        <button class="btn sec" id="gatefill" style="min-height:30px;padding:4px 10px;margin-left:6px;font-size:12.5px">自動填入 Fill</button></div>
+      </div>`:''}
+    <div class="foot" style="margin-top:16px">
+      <a href="https://github.com/MrLamAi/prize-giving-console" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg> 開源程式碼 Source</a>
+      <span>·</span>
+      <a href="mailto:lamhw@twphcymc.edu.hk?subject=Prize-Giving%20Console">✉ 聯絡我們 Contact</a>
+      <span>·</span><span>MIT © 2026 MrLamAi</span>
+    </div>
+  </div>`;
+  document.body.appendChild(g);
+  const inp=g.querySelector('#gatein'),err=g.querySelector('#gateerr'),btn=g.querySelector('#gatego');
+  const fill=g.querySelector('#gatefill'); if(fill)fill.onclick=()=>{inp.value=info.demoCode||'';inp.focus();};
+  const fail=m=>{err.textContent=m;inp.value='';inp.disabled=false;btn.disabled=false;inp.focus();};
+  const go=async()=>{
+    const pass=inp.value.trim(); if(!pass)return;
+    inp.disabled=true;btn.disabled=true;err.textContent='';
+    try{
+      if(mode==='demo'){
+        if(pass!==String(info.demoCode||'')){fail('密碼不正確 Incorrect passcode');return;}
+        g.remove(); info.onPass();
+      }else if(mode==='local-enc'){
+        const data=await decryptPayload(CONFIG.enc,pass);
+        try{localStorage.setItem(GATE_KEY,pass);}catch(e){}
+        g.remove(); initData(data,(CONFIG&&CONFIG.eventId)||null); afterData(true);
+      }else{
+        const v=(window.crypto&&crypto.subtle)?await makeVerifier(pass):'';
+        const j=await API.get('events',{active:1,code:pass,v});
+        if(!j||j.locked){fail('密碼不正確 Incorrect passcode');return;}
+        if(!j.id){fail('未有現行活動 No active event');return;}
+        let data;
+        try{ data=await payloadOf(j,pass); }
+        catch(e){ fail('密碼不正確 Incorrect passcode'); return; }
+        try{localStorage.setItem('pg:code',pass);}catch(e){}
+        writeCache(j,data); g.remove(); initData(data,j.id); afterData(true);
+      }
+    }catch(e){ fail(mode==='local-enc'?'密碼不正確 Incorrect passcode':('連線失敗 '+String(e&&e.message||e))); }
+  };
+  btn.onclick=go;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+  setTimeout(()=>inp.focus(),60);
+}
+
+/* ---------- boot: local (baked) vs hosted (runtime fetch + cache) ---------- */
+const CACHE_KEY='pg:cache';
+function readCache(){try{return JSON.parse(localStorage.getItem(CACHE_KEY)||'null');}catch(e){return null;}}
+function writeCache(j,data){try{localStorage.setItem(CACHE_KEY,JSON.stringify({id:j.id,meta:j.meta,data:data||j.data,at:Date.now()}));}catch(e){}}
+function bootScreen(html){
+  let g=document.getElementById('gate');
+  if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g);}
+  g.innerHTML=`<div class="box"><div class="brandmark" style="margin:0 auto 14px;width:46px;height:46px;font-size:16px">PG</div>${html}</div>`;
+  const rb=g.querySelector('#bootretry'); if(rb)rb.onclick=()=>{g.remove();boot();};
+  const db=g.querySelector('#bootdemo'); if(db)db.onclick=()=>{location.search='?demo=1';};
+  return g;
+}
+/* what to offer when there is no backend: try the demo, or go set one up */
+function bootHelp(){
+  return `<div class="btnrow" style="margin-top:12px">
+      <button class="btn" id="bootdemo">▶ 用示範資料試用 Try the demo</button>
+      <button class="btn sec" id="bootretry">重試 Retry</button>
+    </div>
+    <div class="card" style="margin-top:12px;text-align:left">
+      <span class="k">這是甚麼畫面 What is this page</span>
+      <div class="mut" style="font-size:12.5px;margin-top:4px;line-height:1.6">
+        你開啟的是<b>典禮 console</b>,它需要一份活動資料才能運作。<br>
+        · 想先看看系統?按上面<b>「用示範資料試用」</b>(虛構資料,毋須任何設定)。<br>
+        · 要用自己的名單?請先開啟<a class="link" href="index.html" style="color:var(--navy);font-weight:700">系統首頁 index.html</a>,
+        匯入名單後選擇部署方式。<br>
+        · 已部署到 Vercel 但見到 503?即後台未接上 Upstash Redis:
+        Vercel → Storage → Marketplace → Upstash Redis → 連接 → 重新部署。
+        <div style="margin-top:6px">This is the ceremony console and it needs an event to run.
+        Press <b>Try the demo</b> for fictional data, or open
+        <a class="link" href="index.html" style="color:var(--navy);font-weight:700">index.html</a> to set up your own.
+        A 503 on Vercel means Upstash Redis is not connected yet.</div>
+      </div>
+    </div>
+    <div class="foot" style="margin-top:14px">
+      <a href="https://github.com/MrLamAi/prize-giving-console" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg> 開源程式碼 Source</a>
+      <span>·</span>
+      <a href="mailto:lamhw@twphcymc.edu.hk?subject=Prize-Giving%20Console">✉ 聯絡我們 Contact</a>
+      <span>·</span><span>MIT © 2026 MrLamAi</span>
+    </div>`;
+}
+function loadScript(src){
+  return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;
+    s.onerror=()=>rej(new Error('無法載入 cannot load '+src));document.head.appendChild(s);});
+}
+async function bootDemo(){
+  bootScreen(`<div style="font-weight:800;font-size:18px">示範模式 Demo mode</div>
+    <p class="sub" style="margin:8px 0">正在載入示範資料… Loading fictional demo data…</p>`);
+  try{
+    await loadScript('vendor/xlsx.full.min.js');
+    await loadScript('tools/derive.js');
+    const file=(DEMO==='small')?'samples/PrizeGiving_SAMPLE.xlsx':'samples/PrizeGiving_DEMO_LARGE.xlsx';
+    const buf=await (await fetch(file,{cache:'no-store'})).arrayBuffer();
+    const wb=XLSX.read(buf,{type:'array'});
+    const sheets={};wb.SheetNames.forEach(n=>sheets[n]=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1}));
+    const r=PGDerive.derive(sheets,{});
+    if(!r.data)throw new Error((r.qa.errors&&r.qa.errors[0])||'demo data could not be read');
+    DEMO_MODE=true;
+    const start=()=>{initData(r.data,'demo');afterData();};
+    const code=String((r.data.meta&&r.data.meta.gateCode)||'');
+    clearBootScreen();
+    if(code) showGate('demo',{event:r.data.meta.event,school:r.data.meta.school,demoCode:code,onPass:start});
+    else start();
+  }catch(e){
+    bootScreen(`<div style="font-weight:800;font-size:18px">無法載入示範資料 Cannot load the demo</div>
+      <p class="sub" style="margin:8px 0 4px">${esc(String(e&&e.message||e))}</p>
+      <p class="hint">示範模式需要由伺服器開啟本頁(例如 <code>py -m http.server</code>),
+      單獨一個 HTML 檔案無法載入示範資料。<br>Demo mode needs this page served over http, not opened as a file.</p>
+      <div class="btnrow" style="margin-top:10px"><button class="btn sec" id="bootretry">重試 Retry</button></div>`);
+  }
+}
+function clearBootScreen(){const g=document.getElementById('gate');if(g)g.remove();}
+function savedCode(){try{return localStorage.getItem('pg:code')||'';}catch(e){return '';}}
+async function boot(){
+  if(DEMO&&!DATA&&!CONFIG.enc){ await bootDemo(); return; }
+  // ---- local single file ----
+  if(CONFIG.enc){                       // encrypted payload: the gate decrypts it
+    if(!(window.crypto&&crypto.subtle)){
+      bootScreen(`<div style="font-weight:800;font-size:18px">瀏覽器不支援解密 Browser cannot decrypt</div>
+        <p class="sub" style="margin:8px 0">此檔案已加密,需要支援 WebCrypto 的瀏覽器(Chrome / Edge / Safari / Firefox 近年版本)。<br>
+        This file is encrypted and needs a browser with WebCrypto.</p>`);
+      return;
+    }
+    const saved=(()=>{try{return localStorage.getItem(GATE_KEY)||'';}catch(e){return '';}})();
+    if(saved){
+      try{ const d=await decryptPayload(CONFIG.enc,saved); initData(d,(CONFIG&&CONFIG.eventId)||null); afterData(); return; }catch(e){}
+    }
+    showGate('local-enc',{event:CONFIG.event||'',school:CONFIG.school||''});
+    return;
+  }
+  if(DATA){ initData(DATA,(CONFIG&&CONFIG.eventId)||null); afterData(); return; }
+
+  // ---- hosted: the server decides whether we may have the data ----
+  HOSTED=true;
+  bootScreen(`<div style="font-weight:800;font-size:18px">頒獎典禮系統 Prize-Giving Console</div>
+    <p class="sub" style="margin:8px 0">載入中… Loading event…</p>`);
+  try{
+    const code=savedCode();
+    const v=(code&&window.crypto&&crypto.subtle)?await makeVerifier(code):'';
+    const j=await API.get('events',code?{active:1,code,v}:{active:1});
+    if(!j||(!j.id&&!j.locked)){
+      bootScreen(`<div style="font-weight:800;font-size:18px">未有現行活動 No active event</div>
+        <p class="sub" style="margin:8px 0 0">後台connected,但尚未有已啟用的活動。<br>The backend is reachable but no event is active yet.</p>
+        ${bootHelp()}`);
+      return;
+    }
+    if(j.locked){ clearBootScreen(); showGate('server',j.meta||{}); return; }
+    let data;
+    try{ data=await payloadOf(j,code); }
+    catch(e){ clearBootScreen(); showGate('server',j.meta||{}); return; }  // stale saved passcode
+    writeCache(j,data); initData(data,j.id); afterData();
+  }catch(e){
+    const c=readCache();
+    if(c&&c.data){ OFFLINE_COPY=true; initData(c.data,c.id); afterData(); }
+    else bootScreen(`<div style="font-weight:800;font-size:18px">未能連接後台 No backend yet</div>
+      <p class="sub" style="margin:8px 0 0">${esc(String(e&&e.message||e))}</p>
+      ${bootHelp()}`);
+  }
+}
+function afterData(){
+  clearBootScreen();
+  if(DEMO_MODE&&!document.getElementById('demobanner')){
+    const b=document.createElement('div');b.id='demobanner';
+    b.style.cssText='position:fixed;bottom:0;left:0;right:0;z-index:60;background:var(--navy);color:#fff;font-size:12.5px;font-weight:600;padding:6px 14px;text-align:center;cursor:pointer';
+    b.innerHTML='▶ 示範模式 DEMO — 資料全屬虛構,不會儲存。按此返回系統首頁匯入自己的名單 · fictional data, nothing is saved — tap to set up your own';
+    b.onclick=()=>{location.href='index.html';};
+    document.body.appendChild(b);
+  }
+  if(OFFLINE_COPY&&!document.getElementById('offbanner')){
+    const b=document.createElement('div');b.id='offbanner';
+    b.style.cssText='position:fixed;bottom:0;left:0;right:0;z-index:60;background:var(--warn);color:#fff;font-size:12.5px;font-weight:600;padding:6px 14px;text-align:center;cursor:pointer';
+    b.textContent='⚠ 離線快取版本 Offline copy — 點擊重新連線 tap to reconnect';
+    b.onclick=()=>location.reload();
+    document.body.appendChild(b);
+  }
+  startApp();
+}
+async function rebootstrap(){
+  try{
+    const code=savedCode();
+    const v=(code&&window.crypto&&crypto.subtle)?await makeVerifier(code):'';
+    const j=await API.get('events',code?{active:1,code,v}:{active:1});
+    if(!j||!j.id)return;
+    const reGate=()=>{document.getElementById('view').innerHTML='';showGate('server',j.meta||{});};
+    if(j.locked){ reGate(); return; }
+    let data;
+    try{ data=await payloadOf(j,code); }catch(e){ reGate(); return; }   // the new event may use a different passcode
+    writeCache(j,data);
+    SYNC.rev=-1;SYNC.base=null;OV=null;OFFLINE_COPY=false;
+    initData(data,j.id);
+    render();
+  }catch(e){}
+}
+
+/* ---------- i18n (chrome only) ---------- */
+const L={
+ en:{home:'Home',roles:'Roles',coord:'Coordinator',mc:'MC Script',awards:'Awards Prep',lineup:'Lineup',student:'Student Lookup',reg:'Registration',media:'Photo / Slides',report:'Summary Report',
+  live:'Live',preview:'Preview',golive:'Go live',advance:'Advance',back:'Back',start:'Start clock',running:'Running',presenter:'Presenter',photos:'photos',
+  certs:'recipients',todo:'To prep',prepped:'Prepped',done:'Done',detail:'Detail',members:'Recipients',readlist:'Read-aloud list',
+  searchph:'Name, nickname, or class+no (e.g. 5D 31)',seat:'Seat',goup:'You go on stage',times:'time(s)',
+  present:'Present',absent:'Absent',excused:'Excused',unmarked:'Unmarked',sP:'P',sE:'E',sA:'A',signinNote:'tick students as they arrive, then press Commit to save — sign-in never changes status',modeSignin:'Sign-in',modeAll:'All students · status',allClasses:'All',editStatusNote:'Set status / add Excused for any student. A physical sign-in later overrides Excused.',resetAtt:'Reset all attendance',resetAttConfirm:'Clear ALL attendance — every student back to Unmarked and all sign-ins removed? This cannot be undone.',commitSignin:'Commit sign-ins',pending:'pending',absentNow:'Not attending this award',absentNext:'not attending next award',repline:'Prize received by a representative.',skip:'skip name',
+  lined:'Lined up',missing:'Missing',taken:'Taken',reset:'Reset live state',
+  hold:'HOLD at stage side',returnSeat:'return to seat',recall:'recall at',more:'more after this',lastaward:'last award today',
+  alsoNext:'next',absentList:'Absent students — prizes to collect later',unprepped:'Awards not yet prepped',
+  inviteLine:p=>`We would like to invite ${p} to present the following prizes and have a photo taken with our outstanding students. ${p}, please.`,
+  congrats:n=>`Congratulations. Please take a photo. Award winner${n===1?'':'s'}, you may now leave the stage.`,
+  staff:'Staff awards',search:'Search',close:'Close',note:'Read-aloud',inframe:'in frame',progress:'Progress',next:'Next',
+  coordNote:'Advancing LIVE refreshes every device. Other roles may step ahead to preview — your advance snaps them back.',
+  signin:'Sign-in',signedin:'Signed-in',
+  confirmPresent:'Confirm present (signed-in → P)',
+  confirmAbsent:'Confirm absent (blank → A)',
+  confirmPresentMsg:(n,pend)=>`Mark all ${n} SIGNED-IN students as PRESENT? Overrides Excused for signed-in students; everyone else untouched.`+(pend?`\n\n⚠ ${pend} sign-in tick(s) not yet committed — commit them first if they should count.`:''),
+  confirmAbsentMsg:n=>`Mark ${n} students with NO sign-in and NO status (blank) as ABSENT? Signed-in, Present and Excused students are untouched.`,
+  attmap:'Attendance Map',blank:'Not signed in',toConfirm:'To confirm',
+  flipView:'⇅ Stage view',normalView:'⇅ Normal view',
+  viewMode:'View',mCompact:'Compact',mSeat:'By seat',mAward:'By award',allItems:'All',of:'of',noAbsInFilter:'None in this filter',
+  teamstatus:'Team status — next awards',queueHint:'Lineup team should keep the next 2–3 awards queued at stage side.',
+  seatmap:'Seat Map',collect:'this award',others:'other seats',stage:'Stage 舞台',
+  urgentLine:(item,dist)=>`Needs another prize in ${dist} item${dist>1?'s':''} (${item}) — remind student to return ASAP!`,
+  tapAck:'tap to acknowledge',acked:'✓ noted',mc:'MC Script',media:'Photo / Slides',missedPhotos:'Photos not yet taken',
+  staffInvite:(p,a)=>`It gives us great joy to invite ${p} to present the ${a}. ${p}, please.`,
+  notOnStage:'not on stage',winnersLine:(w,r)=>`${w} winner(s) · ${r} on stage`,
+  eventCard:'Event',switchEvent:'Switch event…',adminPrompt:'Admin code (needed to switch events)',switchFail:'Could not switch event'},
+ zh:{home:'主頁',roles:'崗位',coord:'總控',mc:'司儀讀稿',awards:'頒獎組',lineup:'列隊組',student:'學生查詢',reg:'簽到',media:'攝影／投影',report:'總結報告',
+  live:'現場',preview:'預覽',golive:'返回現場',advance:'下一項',back:'返回',start:'開始計時',running:'已進行',presenter:'頒獎嘉賓',photos:'張相',
+  certs:'位',todo:'待準備',prepped:'已準備',done:'完成',detail:'詳情',members:'得獎者',readlist:'讀名名單',
+  searchph:'輸入姓名、暱稱或班別學號（例：5D 31）',seat:'座位',goup:'你需要上台',times:'次',
+  present:'出席',absent:'缺席',excused:'請假',unmarked:'未標記',sP:'出',sE:'假',sA:'缺',signinNote:'學生到場即勾選,完成後按「提交簽到」儲存 —— 簽到不會改動狀態',modeSignin:'簽到',modeAll:'全部學生 · 狀態',allClasses:'全部',editStatusNote:'可為任何學生設定狀態／加入「請假」。之後親身簽到會覆寫「請假」。',resetAtt:'重設所有出席狀態',resetAttConfirm:'清除所有出席資料 —— 所有學生回到「未標記」、並移除所有簽到?此動作無法復原。',commitSignin:'提交簽到',pending:'待提交',absentNow:'本獎項未出席',absentNext:'下一獎項未出席',repline:'獎項將由代表代領。',skip:'跳過此名',
+  lined:'已列隊',missing:'未列隊',taken:'已影',reset:'重設現場狀態',
+  hold:'留在台側等候',returnSeat:'返回座位',recall:'屆時再召：',more:'之後還需上台',lastaward:'今天最後一個獎',
+  alsoNext:'下一個獎',absentList:'缺席學生（獎項留待日後領取）',unprepped:'未準備的獎項',
+  inviteLine:p=>`現邀請 ${p} 頒發以下獎項並與得獎同學合照。有請 ${p}。`,
+  congrats:n=>`恭喜各位得獎同學。請拍照。得獎同學可返回座位。`,
+  staff:'教職員獎',search:'搜尋',close:'關閉',note:'讀稿',inframe:'合照人數',progress:'進度',next:'下一項',
+  coordNote:'總控推進會刷新所有裝置。其他崗位可自行前後預覽，總控推進時會自動跳回現場。',
+  signin:'簽到',signedin:'已簽到',
+  confirmPresent:'確認出席（已簽到 → 出席）',
+  confirmAbsent:'確認缺席（空白 → 缺席）',
+  confirmPresentMsg:(n,pend)=>`將全部 ${n} 位已簽到學生設為「出席」？（已簽到者的「請假」會被覆寫；其他學生不受影響。）`+(pend?`\n\n⚠ 有 ${pend} 個簽到未提交 — 如需計算請先按「提交簽到」。`:''),
+  confirmAbsentMsg:n=>`將 ${n} 位「未簽到及未標記」（空白）學生設為「缺席」？已簽到、出席及請假學生不受影響。`,
+  attmap:'出席總覽',blank:'未簽到',toConfirm:'待確認',
+  flipView:'⇅ 台上視角',normalView:'⇅ 正常視角',
+  viewMode:'顯示',mCompact:'精簡',mSeat:'按座位',mAward:'按獎項',allItems:'全部',of:'／',noAbsInFilter:'此篩選沒有記錄',
+  teamstatus:'各組狀態 — 接下來的獎項',queueHint:'列隊組請預先排定後兩至三個獎項的學生。',
+  seatmap:'座位表',collect:'本獎項學生',others:'其他座位',stage:'舞台 Stage',
+  urgentLine:(item,dist)=>`${dist} 個項目後仲有獎（${item}）— 提醒學生盡快返嚟！`,
+  tapAck:'點擊確認',acked:'✓ 已確認',mc:'司儀讀稿',media:'攝影／投影',missedPhotos:'未影的相',
+  staffInvite:(p,a)=>`現邀請 ${p} 頒發${a}。有請 ${p}。`,
+  notOnStage:'毋須上台',winnersLine:(w,r)=>`${w} 位得獎 · ${r} 位上台`,
+  eventCard:'活動',switchEvent:'切換活動…',adminPrompt:'管理密碼（切換活動需要）',switchFail:'無法切換活動'}
+};
+const t=k=>{const v=(L[S.lang]||L.en)[k];return v!==undefined?v:(L.en[k]!==undefined?L.en[k]:k);};
+
+/* ---------- helpers ---------- */
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dispName=m=>esc(m.name)+(m.eng?' <span class="mut">('+esc(m.eng)+')</span>':'');
+const ordBadge=o=>o!=null?`<span class="ordno">#${o}</span>`:'';
+const dispNameOrd=m=>dispName(m)+ordBadge(m.order);
+const statusOf=uid=>S.status[uid]||'';
+/* ===== SINGLE SOURCE OF TRUTH for how a student's attendance reads ANYWHERE =====
+   S.status[uid] = what the coordinator stored. S.signin[uid] = evidence the student
+   physically arrived. effStatus() fuses them into the ONE value every view displays,
+   so no two roles can ever disagree about the same student.
+     present   coordinator confirmed            — wins over everything
+     toconfirm signed in, not yet confirmed     — beats a STALE absent/excused
+                                                  (e.g. marked absent at the rehearsal,
+                                                   then actually turned up and signed in)
+     excused   marked excused, no sign-in
+     absent    marked absent, no sign-in
+     blank     nothing known yet
+   Only statusSet() reads the raw status — it is the coordinator's editor. */
+function effStatus(uid){
+  const st=statusOf(uid);
+  if(st==='present')return 'present';
+  if(signedEff(uid))return 'toconfirm';
+  if(st==='excused')return 'excused';
+  if(st==='absent')return 'absent';
+  return 'blank';
+}
+const EFF={ present:{key:'present',pill:'b',cell:'on'}, toconfirm:{key:'toConfirm',pill:'g',cell:'si'},
+            excused:{key:'excused',pill:'w',cell:'exc'}, absent:{key:'absent',pill:'a',cell:'abs'},
+            blank:{key:'blank',pill:'',cell:'blank'} };
+const cellCls=uid=>EFF[effStatus(uid)].cell;
+const effCount=k=>STAGE_STUDENTS.filter(s=>effStatus(uidOf(s))===k).length;
+/* every predicate below is derived from effStatus, so all their call sites stay consistent */
+const isAbsent=uid=>effStatus(uid)==='absent';
+const isExcused=uid=>effStatus(uid)==='excused';
+const away=uid=>{const e=effStatus(uid);return e==='absent'||e==='excused';};
+function statusSet(uid,keepmodal){
+  const st=statusOf(uid), km=keepmodal?' data-keepmodal="1"':'';
+  return `<div class="statusset">`+
+    `<button class="stbtn p ${st==='present'?'on':''}" data-setstatus="${uid}|present"${km} title="${t('present')}">${t('sP')}</button>`+
+    `<button class="stbtn e ${st==='excused'?'on':''}" data-setstatus="${uid}|excused"${km} title="${t('excused')}">${t('sE')}</button>`+
+    `<button class="stbtn a ${st==='absent'?'on':''}" data-setstatus="${uid}|absent"${km} title="${t('absent')}">${t('sA')}</button>`+
+  `</div>`;
+}
+// read-only status chip (shown to non-coordinator roles) — always the effective status
+function statusTag(uid){const e=effStatus(uid);
+  return e==='blank'?'':`<span class="pill ${EFF[e].pill}">${t(EFF[e].key)}</span>`;}
+const uidM=m=>(String(m.cls)+String(m.no)).replace(/\s+/g,'').toUpperCase();
+function trophyChips(it){
+  const set=new Set();
+  it.members.forEach(m=>{const r=(m.remark||'')+' '+(m.sub||'');
+    if(/champion|冠軍/i.test(r))set.add('Champion');
+    if(/gold|金/i.test(r))set.add('Gold');
+    if(/silver|銀/i.test(r))set.add('Silver');
+    if(/bronze|銅/i.test(r))set.add('Bronze');
+    if(/runner|亞軍|季軍/i.test(r))set.add('Runner-up');
+  });
+  if(/Champion House|Model Class/i.test(it.name))set.add('shared trophy — return');
+  return [...set];
+}
+function photoGroups(it){
+  if(it.photoBatches) return it.photoBatches.map((g,i)=>({
+    label:'Photo '+(i+1)+' / '+it.photoBatches.length+((it.photoLabels&&it.photoLabels[i])?' · '+it.photoLabels[i]:''),
+    members:g}));
+  if(it.formGroups){const out=[];it.formGroups.forEach(f=>f.photos.forEach(p=>out.push({label:f.form+' ('+p.classes.join('+')+')',members:p.members})));return out;}
+  return [{label:'',members:it.stage||it.members}];
+}
+/* ops views only ever care about on-stage students (representatives) */
+function absentMembers(it){return (it.stage||[]).filter(m=>isAbsent(uidM(m)));}
+function excusedMembers(it){return (it.stage||[]).filter(m=>isExcused(uidM(m)));}
+function awayMembers(it){return (it.stage||[]).filter(m=>away(uidM(m)));}
+function remaining(stu,fromIdx){
+  const base=fromIdx==null?eff():fromIdx;
+  return stu.awards.map(a=>({a,idx:CUE_OF_ITEM[a.item]}))
+    .filter(x=>x.idx!=null&&x.idx>base).sort((p,q)=>p.idx-q.idx);
+}
+function multiInfo(it,m){
+  const stu=BY_UID[uidM(m)];
+  if(!stu||stu.goCount<2)return'';
+  // Base the reminder on the award being LINED UP (the item shown on THIS
+  // screen), NOT the coordinator's live pointer. The lineup team queues
+  // students ahead of LIVE and the coordinator may not have the exact item
+  // selected, so judge "does this student still have a prize coming?" against
+  // the displayed item: only prizes strictly AFTER it remain outstanding.
+  const base=CUE_OF_ITEM[it.id];
+  const rem=remaining(stu,base);
+  if(!rem.length)return `<div class="multi">★ ${t('lastaward')}</div>`;
+  const f=rem[0], nit=ITEM_BY_ID[f.a.item], dist=f.idx-base;
+  if(dist<=2){ // next or next-next item: blink until the marshal acknowledges
+    const key='ack|'+it.id+'|'+uidM(m);
+    const ack=S.ack[key];
+    return `<div class="multi urgent ${ack?'acked':''}" data-ack="${esc(key)}">▲ ${esc(t('urgentLine')(f.a.item,dist))}${dist===1?' · '+t('hold'):''} — ${ack?t('acked'):t('tapAck')}</div>`;
+  }
+  const advice = `${t('returnSeat')} · ${t('recall')} ${esc(f.a.item)}`;
+  return `<div class="multi">★ ${t('alsoNext')}: ${esc(f.a.item)} ${esc(nit?nit.name:'')} · ${rem.length}× ${t('more')} · ${advice}</div>`;
+}
+function effAwardItem(){const c=CUES[eff()];return c.kind==='award'?ITEM_BY_ID[c.itemId]:null;}
+
+/* ---------- render root ---------- */
+function setHash(h){location.hash=h;}
+window.addEventListener('hashchange',render);
+let lastEff=-1;
+const STEP_VIEWS=['mc','awards','lineup','media','reg','seatmap','coord']; // roles that may preview fwd/back (coord: preview only — buttons move LIVE)
+let lastHash=null;
+function render(){
+  document.documentElement.setAttribute('data-theme',S.theme==='auto'?'':S.theme);
+  document.getElementById('langbtn').textContent=S.lang==='en'?'中':'EN';
+  const h=location.hash.replace('#','')||'home';
+  const [v,arg]=h.split('/');
+  // preserve scroll on an in-place re-render (tap/sync); reset only on real navigation
+  const sameView=(h===lastHash), keepY=sameView?window.scrollY:0;
+  const view=document.getElementById('view');
+  const map={home:vHome,coord:vCoord,mc:vMC,awards:vAwards,award:vAwardDetail,lineup:vLineup,student:vStudent,reg:vReg,status:vStatus,media:vMedia,report:vReport,seatmap:vSeatmap,attmap:vAttMap};
+  (map[v]||vHome)(view,decodeURIComponent(arg||''));
+  renderNowbar(v);
+  const titles={home:'Prize-Giving',coord:t('coord'),mc:t('mc'),awards:t('awards'),award:t('awards'),lineup:t('lineup'),student:t('student'),reg:t('reg'),status:t('modeAll'),media:t('media'),report:t('report'),seatmap:t('seatmap'),attmap:t('attmap')};
+  document.getElementById('topttl').textContent=titles[v]||'Prize-Giving';
+  // keep each strip's active tab (award item / class filter / report mode) visible
+  // instead of snapping back to its first tab — the report renders two strips
+  view.querySelectorAll('.tabs .on').forEach(on=>{
+    if(on.parentElement)on.parentElement.scrollLeft=Math.max(0,on.offsetLeft-on.parentElement.clientWidth/2+on.offsetWidth/2);
+  });
+  window.scrollTo(0,keepY);
+  lastHash=h;
+}
+// current award item shown in the Lineup view (mirrors vLineup's resolution)
+function lineupItem(){
+  const h=location.hash.replace('#','');const [v,arg]=h.split('/');
+  if(v!=='lineup')return null;
+  const id=arg?decodeURIComponent(arg):null;
+  const cur=CUES[eff()];
+  return id?ITEM_BY_ID[id]:(cur.kind==='award'?ITEM_BY_ID[cur.itemId]:ITEMS[0]);
+}
+function renderNowbar(v){
+  const nb=document.getElementById('nowbar');
+  if(v==='home'){nb.style.display='none';return;}
+  nb.style.display='';
+  const i=eff(), c=CUES[i], p=CUES[i-1], n=CUES[i+1];
+  document.getElementById('pbar').style.width=Math.round(S.now/(CUES.length-1)*100)+'%';
+  const k=document.getElementById('airk');
+  if(OV==null){
+    k.className='airk';
+    k.innerHTML=`<span class="dot"></span>${t('live')} · ${i+1}/${CUES.length}`;
+  }else{
+    const d=OV-S.now;
+    k.className='airk preview';
+    k.innerHTML=`${t('preview')} ${d>0?'+':''}${d} · ${i+1}/${CUES.length} <button class="golive" data-act="golive">● ${t('golive')}</button>`;
+  }
+  const nm=document.getElementById('nowtxt');
+  nm.textContent=c.label;
+  if(i!==lastEff){nm.classList.remove('flash');void nm.offsetWidth;nm.classList.add('flash');lastEff=i;}
+  document.getElementById('pntxt').textContent=(p?('‹ '+p.label):'')+(p&&n?'   ·   ':'')+(n?(t('next')+': '+n.label+' ›'):'');
+  const steppable=STEP_VIEWS.includes(v);
+  document.getElementById('stepb').style.visibility=steppable?'visible':'hidden';
+  document.getElementById('stepf').style.visibility=steppable?'visible':'hidden';
+  document.getElementById('stepb').disabled=i<=0;
+  document.getElementById('stepf').disabled=i>=CUES.length-1;
+  // absentee alert strips — follow the viewed cue
+  const al=document.getElementById('alerts');
+  if(v==='student'){al.innerHTML='';return;}
+  let html='';
+  const it=effAwardItem();
+  if(it){const abs=awayMembers(it);
+    if(abs.length)html+=`<div class="strip"><div class="in">⚠ ${t('absentNow')} (${abs.length}): ${abs.map(m=>esc(m.cls)+esc(m.no)+' '+esc(m.name)+(isExcused(uidM(m))?' ('+t('excused')+')':'')).join(', ')} — ${t('repline')}</div></div>`;}
+  const nx=CUES[i+1];
+  if(nx&&nx.kind==='award'){const nit=ITEM_BY_ID[nx.itemId];const nabs=awayMembers(nit);
+    if(nabs.length)html+=`<div class="strip amber"><div class="in">${t('next')}: ${nabs.length} ${t('absentNext')} — ${nabs.map(m=>esc(m.cls)+esc(m.no)+' '+esc(m.name)+(isExcused(uidM(m))?' ('+t('excused')+')':'')).join(', ')}</div></div>`;}
+  al.innerHTML=html;
+}
+
+/* ---------- HOME ---------- */
+function vHome(el){
+  const roles=[
+    ['coord','CO',t('coord'),'總控 · moves the LIVE pointer for everyone'],
+    ['mc','MC',t('mc'),'司儀 · read-aloud lists, absentee reminders'],
+    ['awards','AW',t('awards'),'頒獎組 · certificates, trophies, presenters'],
+    ['lineup','LU',t('lineup'),'列隊組 · seats by row, photo order'],
+    ['reg','RG',t('reg'),'簽到 · sign-in, present / absent'],
+    ['media','PH',t('media'),'攝影／投影 · shot lists'],
+    ['seatmap','SM',t('seatmap'),`座位表 · hall grid ${DATA.meta.seatsPerRow} × ${DATA.meta.totalRows}`],
+    ['student','ST',t('student'),'學生查詢 · self-service lookup'],
+  ];
+  el.innerHTML=`<h1>${esc(DATA.meta.event)}</h1><p class="sub">${esc(DATA.meta.school)} · ${esc(DATA.meta.date)}</p>
+  <div class="stats">
+    <div><div class="v">${DATA.meta.nStudents}</div><div class="k">students</div></div>
+    <div><div class="v">${DATA.meta.nInstances}</div><div class="k">awards</div></div>
+    <div><div class="v">${DATA.meta.nItems}</div><div class="k">items</div></div>
+  </div>
+  <h2>${t('roles')}</h2>
+  <div class="card" style="padding:4px 14px">${roles.map(r=>`<div class="role" data-go="${r[0]}"><div class="mono">${r[1]}</div><div style="flex:1;min-width:0"><div class="t">${esc(r[2])}</div><div class="d">${esc(r[3])}</div></div><div class="arr">›</div></div>`).join('')}</div>
+  <div class="card"><div class="kv"><span class="kk">${t('live')}</span><span><b>${esc(CUES[S.now].label)}</b></span></div>
+  <div class="divider"></div><button class="btn sec" data-act="reset">${t('reset')}</button></div>
+  <div class="foot">
+      <a href="https://github.com/MrLamAi/prize-giving-console" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg> 開源程式碼 Source</a>
+      <span>·</span>
+      <a href="mailto:lamhw@twphcymc.edu.hk?subject=Prize-Giving%20Console">✉ 聯絡我們 Contact</a>
+      <span>·</span><span>MIT © 2026 MrLamAi</span>
+    </div>`;
+}
+
+/* ---------- COORDINATOR (moves LIVE for everyone) ---------- */
+function vCoord(el){
+  const c=CUES[S.now], nx=CUES[S.now+1];
+  let clock='';
+  if(S.started){const mins=Math.floor((Date.now()-S.started)/60000);clock=`<span class="pill">${t('running')} ${mins}m</span>`;}
+  el.innerHTML=`
+  ${HOSTED?`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="min-width:0"><span class="k">${t('eventCard')}</span><div style="font-weight:700;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(META.event||EVENT_ID)}</div><div class="s mut" style="font-size:12px">${esc(EVENT_ID)}</div></div><button class="btn sec" data-act="switchevent" style="min-height:36px;padding:7px 12px;flex-shrink:0">${t('switchEvent')}</button></div></div>`:''}
+  <div class="card live">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="pill b">● ${t('live')}</span>${clock||`<button class="btn sec" data-act="startclock" style="min-height:36px;padding:7px 12px">${t('start')}</button>`}</div>
+    <div style="font-size:21px;font-weight:800;margin:8px 0 2px;letter-spacing:-.2px">${esc(c.label)}</div>
+    ${c.sub?`<div class="mut">${esc(c.sub)}</div>`:''}
+    ${c.presenter?`<div class="kv"><span class="kk">${t('presenter')}</span><span>${esc(c.presenter)}</span></div>`:''}
+  </div>
+  <div class="btnrow">
+    <button class="btn sec" data-act="back" ${S.now===0?'disabled style=opacity:.4':''}>‹ ${t('back')}</button>
+    <button class="btn" data-act="advance" ${S.now>=CUES.length-1?'disabled style=opacity:.4':''}>${t('advance')} ›</button>
+  </div>
+  <p class="hint">${esc(t('coordNote'))}</p>
+  ${nx?`<div class="card"><span class="k">${t('next')}</span><div style="font-weight:700;margin-top:5px">${esc(nx.label)}</div>${nx.presenter?`<div class="s mut" style="font-size:13px">${esc(nx.presenter)}</div>`:''}</div>`:''}
+  <h2>${t('teamstatus')}</h2>
+  <div class="card" style="padding:4px 14px">${upcomingItems(3).map(it=>{
+    const pr=S.prep[it.id]||{};
+    const ls=lineStats(it);
+    const prepPill=pr.d?`<span class="pill g">${t('done')}</span>`:pr.p?`<span class="pill w">${t('prepped')}</span>`:`<span class="pill a">${t('todo')}</span>`;
+    const linePill=`<span class="pill ${ls.expect>0&&ls.lined>=ls.expect?'g':(ls.lined>0?'w':'a')}">${t('lined')} ${ls.lined}/${ls.expect}</span>`;
+    return `<div class="lrow"><div class="nm" data-go="award/${encodeURIComponent(it.id)}"><div class="n">${esc(it.id)} · ${esc(it.name)}</div></div>${prepPill}${linePill}</div>`;
+  }).join('')||'<div class="empty">—</div>'}</div>
+  <p class="hint">${esc(t('queueHint'))}</p>
+  <div class="btnrow"><button class="btn" data-act="confirmpres">${t('confirmPresent')}</button><button class="btn sec" data-act="confirmabs" style="border-color:var(--red);color:var(--red)">${t('confirmAbsent')}</button></div>
+  <div class="btnrow"><button class="btn sec" data-go="attmap">${t('attmap')} ›</button><button class="btn sec" data-go="status">${t('modeAll')} ›</button></div>
+  <div class="btnrow"><button class="btn sec" data-go="report">${t('report')} ›</button><button class="btn sec" data-act="resetatt" style="border-color:var(--red);color:var(--red)">${t('resetAtt')}</button></div>
+  <h2>Running order</h2>
+  <div class="card" style="padding:4px 14px">${CUES.map((q,i)=>`<div class="lrow" data-jump="${i}" style="cursor:pointer">
+     <div class="pill ${i===S.now?'b':''}" style="min-width:34px;justify-content:center">${i+1}</div>
+     <div class="nm"><div class="n">${esc(q.label)}</div>${q.presenter?`<div class="s">${esc(q.presenter)}</div>`:''}</div>
+     ${i<S.now?'<span class="pill g">✓</span>':''}</div>`).join('')}</div>`;
+}
+function upcomingItems(n){
+  const out=[];
+  for(let i=S.now;i<CUES.length&&out.length<n;i++){const c=CUES[i];if(c.kind==='award')out.push(ITEM_BY_ID[c.itemId]);}
+  return out;
+}
+function lineStats(it){
+  const seats=it.stage.filter(m=>m.seat);
+  const absN=seats.filter(m=>away(uidM(m))).length;
+  const lined=seats.filter(m=>S.lined[it.id+'|'+uidM(m)]).length;
+  return {lined,expect:seats.length-absN};
+}
+
+/* ---------- AWARDS PREP ---------- */
+function vAwards(el){
+  const MAIN=ITEMS.filter(i=>i.kind!=='others');
+  const startId=CUES[eff()].kind==='award'?CUES[eff()].itemId:null;
+  const startItem=startId?MAIN.findIndex(i=>i.id===startId):0;
+  const list=MAIN.map((it,idx)=>({it,idx})).filter(x=>x.idx>=Math.max(0,startItem));
+  const prepDone=MAIN.filter(i=>{const p=S.prep[i.id]||{};return p.p||p.d;}).length;
+  const readouts=ITEMS.filter(i=>i.kind==='others');
+  el.innerHTML=`<div class="card center"><b>${prepDone} / ${MAIN.length}</b> ${t('prepped')}</div>`+
+   list.map(({it})=>awardCard(it)).join('')+
+   (readouts.length?`<h2>${t('staff')}</h2>`+readouts.map(it=>`<div class="card"><div style="font-weight:700">${esc(it.name)}</div>
+   <div class="s mut" style="font-size:13px">${t('presenter')}: ${esc(it.presenter||'—')}</div>
+   <div class="chips">${it.others.map(r=>`<span class="pill">${esc(r.name)}${r.remark?` · ${esc(r.remark)}`:''}</span>`).join('')}</div></div>`).join(''):'');
+}
+function awardCard(it){
+  const pr=S.prep[it.id]||{};
+  const abs=absentMembers(it), exc=excusedMembers(it);
+  const stPill=pr.d?`<span class="pill g">${t('done')}</span>`:pr.p?`<span class="pill w">${t('prepped')}</span>`:`<span class="pill">${t('todo')}</span>`;
+  return `<div class="card ${CUE_OF_ITEM[it.id]===S.now?'live':''}"><div style="display:flex;gap:8px;align-items:start">
+    <div style="flex:1" data-go="award/${encodeURIComponent(it.id)}">
+      <div style="font-weight:700">${esc(it.id)} · ${esc(it.name)}</div>
+      <div class="s mut" style="font-size:12.5px">${esc(it.presenter||'—')}</div>
+      <div class="chips"><span class="pill">${it.nSeated} ${t('certs')}</span>${it.nWinners>it.nReps?`<span class="pill">${it.nWinners-it.nReps} ${t('notOnStage')}</span>`:''}${it.photoCount>1?`<span class="pill">${it.photoCount} ${t('photos')}</span>`:''}${abs.length?`<span class="pill a">${abs.length} ${t('absent')}</span>`:''}${exc.length?`<span class="pill w">${exc.length} ${t('excused')}</span>`:''}${trophyChips(it).map(c=>`<span class="pill">${esc(c)}</span>`).join('')}</div>
+    </div>${stPill}</div>
+    <div class="btnrow" style="margin-top:10px">
+      <button class="btn ${pr.p?'':'sec'}" data-prep="${esc(it.id)}|p" style="min-height:38px;padding:8px 12px">${pr.p?'✓ ':''}${t('prepped')}</button>
+      <button class="btn ${pr.d?'':'sec'}" data-prep="${esc(it.id)}|d" style="min-height:38px;padding:8px 12px">${pr.d?'✓ ':''}${t('done')}</button>
+      <button class="btn sec" data-go="award/${encodeURIComponent(it.id)}" style="min-height:38px;padding:8px 12px">${t('detail')} ›</button>
+    </div></div>`;
+}
+function vAwardDetail(el,id){
+  const it=ITEM_BY_ID[id]; if(!it){el.innerHTML='<div class="empty">Not found</div>';return;}
+  const groups=photoGroups(it);
+  el.innerHTML=`<button class="btn sec" data-go="awards" style="margin-top:12px">‹ ${t('awards')}</button>
+   <div class="card"><div style="font-weight:800;font-size:18px">${esc(it.id)} · ${esc(it.name)}</div>
+     <div class="mut" style="font-size:13px">${esc(it.cat)}</div>
+     <div class="kv" style="margin-top:8px"><span class="kk">${t('presenter')}</span><span>${esc(it.presenter||'—')}</span></div>
+     <div class="kv"><span class="kk">${t('certs')}</span><span>${it.nSeated}</span></div>
+     ${it.teachers.length?`<div class="kv"><span class="kk">Teacher</span><span>${esc(it.teachers.join(', '))}</span></div>`:''}
+     <div class="chips">${trophyChips(it).map(c=>`<span class="pill">${esc(c)}</span>`).join('')}</div></div>
+   ${groups.map(g=>`<div class="card"><span class="k">${esc(g.label||'Photo')}</span>
+     <table class="tbl"><tr><th>Seat</th><th>Class</th><th>${t('members')}</th><th></th></tr>
+     ${g.members.map(m=>{const ab=isAbsent(uidM(m)),ex=isExcused(uidM(m));return `<tr><td><b>${m.seat||'—'}</b></td><td>${esc(m.cls)} ${esc(m.no)}</td><td class="${ab||ex?'strike':''}"><span class="pop" data-pop="${uidM(m)}">${dispName(m)}</span>${ab?' <span class="pill a">✕</span>':ex?` <span class="pill w">${t('excused')}</span>`:''}</td><td class="mut">${esc(m.remark||m.sub||'')}</td></tr>`}).join('')}</table></div>`).join('')}`;
+}
+
+/* ---------- LINEUP ---------- */
+function vLineup(el,id){
+  const cur=CUES[eff()];
+  const MAIN=ITEMS.filter(i=>i.kind!=='others');
+  const it = id?ITEM_BY_ID[id] : (cur.kind==='award'?ITEM_BY_ID[cur.itemId]:MAIN[0]);
+  const tabs=`<div class="tabs">${MAIN.map(x=>`<button class="${x.id===it.id?'on':''}" data-go="lineup/${encodeURIComponent(x.id)}">${esc(x.id)}</button>`).join('')}</div>`;
+  const groups=photoGroups(it);
+  const seats=it.stage.filter(m=>m.seat);
+  const absN=seats.filter(m=>isAbsent(uidM(m))).length;
+  const excN=seats.filter(m=>isExcused(uidM(m))).length;
+  const linedN=seats.filter(m=>S.lined[it.id+'|'+uidM(m)]).length;
+  const expect=seats.length-absN-excN;
+  const body=groups.map(g=>{
+    const byrow={};
+    g.members.forEach(m=>{if(m.row)(byrow[m.row]=byrow[m.row]||[]).push(m);});
+    return `<div class="card">${g.label?`<span class="k">${esc(g.label)}</span>`:''}`+
+      Object.keys(byrow).sort((a,b)=>a-b).map(r=>`<div class="rowlab">Row ${r}</div>`+
+        byrow[r].sort((a,b)=>a.seat-b.seat).map(m=>lineRow(it,m)).join('')).join('')+`</div>`;
+  }).join('');
+  el.innerHTML=`${tabs}
+   <div class="card ${CUE_OF_ITEM[it.id]===S.now?'live':''}"><div style="font-weight:800">${esc(it.id)} · ${esc(it.name)}</div>
+     <div class="s mut" style="font-size:12.5px">${esc(it.presenter||'')}</div>
+     <div class="chips"><span class="pill g">${t('lined')} ${linedN}/${expect}</span>${absN?`<span class="pill a">${t('absent')} ${absN}</span>`:''}${excN?`<span class="pill w">${t('excused')} ${excN}</span>`:''}${expect-linedN>0?`<span class="pill w">${t('missing')} ${expect-linedN}</span>`:''}</div>
+     <div class="btnrow" style="margin-top:10px"><button class="btn sec" data-seatmap="${encodeURIComponent(it.id)}" style="min-height:36px;padding:7px 12px">${t('seatmap')} ›</button></div></div>
+   ${body||'<div class="empty">—</div>'}`;
+}
+// One line per student (name+order left, class/row/pos right) so far more of the
+// queue fits on screen; the multi-award warning keeps its own line.
+function lineRow(it,m){
+  const uid=uidM(m); const e=effStatus(uid); const key=it.id+'|'+uid; const ln=S.lined[key];
+  if(e==='absent'||e==='excused'){const isE=e==='excused';
+    return `<div class="lrow absrow"><div class="seatnum sm ${EFF[e].cell}">${m.seat}</div>
+    <div class="nm" data-pop="${uid}"><div class="one"><span class="nmtxt">${dispNameOrd(m)}</span><span class="meta"><b style="color:var(--${isE?'warn':'red'})">${isE?t('excused'):t('absent')}</b></span></div><div class="s">${esc(t('repline'))}</div></div></div>`;}
+  return `<div class="lrow"><div class="seatnum sm">${m.seat||'—'}</div>
+   <div class="nm" data-pop="${uid}"><div class="one"><span class="nmtxt">${dispNameOrd(m)}</span><span class="meta">${esc(m.cls)}${esc(m.no)} · R${m.row}#${m.pos}</span></div>${multiInfo(it,m)}</div>
+   <button class="tick ${ln?'on':''}" data-line="${esc(key)}">${ln?'✓':''}</button></div>`;
+}
+
+/* ---------- STUDENT (kiosk) ---------- */
+function vStudent(el,q){
+  el.innerHTML=`<h1>${t('student')}</h1>
+   <input class="search" id="sinput" placeholder="${esc(t('searchph'))}" value="${esc(q)}" autocomplete="off">
+   <div id="sresults" class="stack" style="margin-top:12px"></div>`;
+  const inp=document.getElementById('sinput');
+  inp.oninput=()=>renderSearch(inp.value,'sresults',seat=>{document.getElementById('sresults').innerHTML=studentCard(BY_SEAT[seat]);});
+  inp.focus();
+  renderSearch(q,'sresults',seat=>{document.getElementById('sresults').innerHTML=studentCard(BY_SEAT[seat]);});
+}
+function searchStudents(q){
+  q=q.trim().toLowerCase().replace(/\s+/g,'');
+  if(q.length<1)return[];
+  return STUDENTS.filter(s=>{
+    const uid=uidOf(s).toLowerCase();
+    return uid.includes(q)||(s.name||'').toLowerCase().replace(/\s+/g,'').includes(q)||(s.eng||'').toLowerCase().includes(q);
+  }).slice(0,12);
+}
+function renderSearch(q,boxId,onPick){
+  const box=document.getElementById(boxId);if(!box)return;
+  const res=searchStudents(q||'');
+  if(!(q||'').trim()){box.innerHTML=`<div class="empty">${t('search')}…</div>`;return;}
+  if(!res.length){box.innerHTML=`<div class="empty">—</div>`;return;}
+  if(res.length===1){onPick(res[0].seat);return;}
+  box.innerHTML=res.map(s=>`<div class="card tap lrow" data-pick="${s.seat}" style="margin:6px 0"><div class="seatnum sm">${s.seat}</div><div class="nm"><div class="n">${dispName(s)}</div><div class="s">${esc(s.cls)} ${esc(s.no)}</div></div><span class="pill">${s.goCount}×</span></div>`).join('');
+  box.querySelectorAll('[data-pick]').forEach(e=>e.onclick=()=>onPick(+e.dataset.pick));
+}
+function studentCard(s){
+  return `<div class="card bigseat"><div class="k">${t('seat')}</div><div class="v">${s.seat||'—'}</div>
+     <div class="row">${esc(s.cls)} ${esc(s.no)} · ${dispName(s)}</div>
+     ${s.row?`<div class="row">Row ${s.row} · seat ${s.pos} from left</div>`:''}</div>
+   <div class="card center" style="font-weight:700;font-size:16px">${t('goup')} <span style="color:var(--red)">${s.goCount}</span> ${t('times')}</div>
+   ${s.awards.map((a,i)=>{const it=ITEM_BY_ID[a.item];return `<div class="card"><span class="pill b">${i+1}</span> <b>${esc(a.item)} · ${esc(it?it.name:a.cat)}</b>${a.rep===false?` <span class="pill w">${t('notOnStage')}</span>`:''}
+     ${a.remark?`<div class="mut" style="font-size:13px">${esc(a.remark)}</div>`:''}
+     <div class="kv" style="margin-top:6px"><span class="kk">${t('presenter')}</span><span>${esc(a.presenter||'—')}</span></div></div>`}).join('')}`;
+}
+
+/* ---------- REGISTRATION ---------- */
+function vReg(el){
+  const siN=STAGE_STUDENTS.filter(s=>signedEff(uidOf(s))).length; // committed + staged (what the helper sees)
+  const pend=stageCount();
+  const classes=[...new Set(STAGE_STUDENTS.map(s=>s.cls))].sort();
+  el.innerHTML=`<div class="stats">
+    <div><div class="v" style="color:var(--navy)">${siN}</div><div class="k">${t('signedin')}</div></div>
+    <div><div class="v" style="color:var(--warn)">${pend}</div><div class="k">${t('pending')}</div></div>
+    <div><div class="v">${STAGE_STUDENTS.length}</div><div class="k">total</div></div>
+  </div>
+   <p class="hint">${t('signinNote')}</p>
+   <button class="btn" data-act="commitsignin" style="width:100%" ${pend?'':'disabled style=opacity:.5'}>${t('commitSignin')}${pend?' ('+pend+')':''}</button>
+   <div class="btnrow" style="margin-top:8px"><button class="btn sec" data-go="attmap" style="width:100%">${t('attmap')} ›</button></div>
+   <div class="tabs" id="clstabs" style="margin-top:10px">${classes.map(c=>{const cs=STAGE_STUDENTS.filter(s=>s.cls===c);const sc=cs.filter(s=>signedEff(uidOf(s))).length;return `<button data-cls="${c}">${c} ·${sc}/${cs.length}</button>`}).join('')}</div>
+   <div id="clslist"></div>`;
+  const saved=sessionStorage.getItem('regcls');
+  const first=classes.includes(saved)?saved:classes[0];
+  showClass(first);
+  document.querySelectorAll('#clstabs button').forEach(b=>{
+    if(b.dataset.cls===first)b.classList.add('on');
+    b.onclick=()=>{sessionStorage.setItem('regcls',b.dataset.cls);document.querySelectorAll('#clstabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');showClass(b.dataset.cls);};
+  });
+}
+// Coordinator: full roster status editor — class filter + search, edit status / add excused
+function vStatus(el){
+  // same five effStatus buckets as the Attendance Map, so the numbers always agree
+  const classes=[...new Set(STAGE_STUDENTS.map(s=>s.cls))].sort();
+  const cls=sessionStorage.getItem('statuscls')||'ALL';
+  const q0=sessionStorage.getItem('statusq')||'';
+  el.innerHTML=`<button class="btn sec" data-go="coord" style="margin-top:12px">‹ ${t('coord')}</button>
+   <div class="stats">
+    <div><div class="v" style="color:var(--navy)">${effCount('present')}</div><div class="k">${t('present')}</div></div>
+    <div><div class="v" style="color:var(--good)">${effCount('toconfirm')}</div><div class="k">${t('toConfirm')}</div></div>
+    <div><div class="v" style="color:#b98a00">${effCount('blank')}</div><div class="k">${t('blank')}</div></div>
+    <div><div class="v" style="color:var(--red)">${effCount('absent')}</div><div class="k">${t('absent')}</div></div>
+    <div><div class="v" style="color:var(--warn)">${effCount('excused')}</div><div class="k">${t('excused')}</div></div>
+   </div>
+   <p class="hint">total ${STAGE_STUDENTS.length} · ${t('editStatusNote')}</p>
+   <input class="search" id="statussearch" placeholder="${esc(t('searchph'))}" autocomplete="off" value="${esc(q0)}" style="margin:8px 0">
+   <div class="tabs" id="statustabs"><button data-statuscls="ALL" class="${cls==='ALL'?'on':''}">${t('allClasses')}</button>${classes.map(c=>`<button data-statuscls="${c}" class="${cls===c?'on':''}">${c}</button>`).join('')}</div>
+   <div id="statuslist" class="card" style="padding:4px 14px"></div>`;
+  const inp=document.getElementById('statussearch');
+  const draw=()=>{const raw=inp.value||'';sessionStorage.setItem('statusq',raw);const q=raw.trim().toLowerCase().replace(/\s+/g,'');const fc=sessionStorage.getItem('statuscls')||'ALL';
+    let list=STAGE_STUDENTS.filter(s=>fc==='ALL'||s.cls===fc);
+    if(q)list=list.filter(s=>{const uid=uidOf(s).toLowerCase();return uid.includes(q)||(s.name||'').toLowerCase().replace(/\s+/g,'').includes(q)||(s.eng||'').toLowerCase().includes(q);});
+    if(fc!=='ALL')list=list.slice().sort((a,b)=>(+a.no)-(+b.no));
+    document.getElementById('statuslist').innerHTML=list.map(s=>{const uid=uidOf(s);const si=S.signin[uid];return `<div class="lrow">
+      <span class="sitime">${si?fmtT(si):''}</span>
+      <div class="nm" data-pop="${uid}"><div class="n">${dispName(s)}</div><div class="s">${esc(s.cls)} ${esc(s.no)} · ${t('seat')} ${s.seat}</div></div>
+      ${statusSet(uid,false)}</div>`}).join('')||`<div class="empty">—</div>`;};
+  inp.oninput=draw;draw();
+}
+function fmtT(ts){const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function showClass(cls){
+  const box=document.getElementById('clslist');if(!box)return;
+  const list=STAGE_STUDENTS.filter(s=>s.cls===cls).sort((a,b)=>(+a.no)-(+b.no));
+  box.innerHTML=`<div class="card" style="padding:4px 14px">`+list.map(s=>{const uid=uidOf(s);const e=effStatus(uid);const chk=signedEff(uid);const pend=(uid in STAGE)&&STAGE[uid]!==!!S.signin[uid];
+    return `<div class="lrow ${pend?'pendrow':(e==='absent'||e==='excused'?'absrow':'')}">
+     <input type="checkbox" class="sicheck" data-signin="${uid}" ${chk?'checked':''} title="${t('signin')}">
+     <span class="sitime">${pend?'• '+t('pending'):(S.signin[uid]?fmtT(S.signin[uid]):'')}</span>
+     <div class="seatnum sm ${e==='absent'?'abs':e==='excused'?'exc':''}">${s.seat}</div>
+     <div class="nm" data-pop="${uid}"><div class="n">${dispName(s)}</div><div class="s">${esc(s.cls)} ${esc(s.no)} · ${s.goCount}× · ${t('seat')} ${s.seat}</div></div>
+     ${statusTag(uid)}</div>`}).join('')+`</div>`;
+}
+
+/* ---------- MC + MEDIA (preview-branch views) ---------- */
+function missedPhotos(){
+  const out=[];
+  CUES.forEach((c,i)=>{
+    if(i>=S.now||c.kind!=='award')return;
+    const it=ITEM_BY_ID[c.itemId];
+    photoGroups(it).forEach((g,gi)=>{if(!S.photo[it.id+'#'+gi])out.push({label:it.id+' '+(g.label||'photo'),item:it.id});});
+  });
+  return out;
+}
+function vMC(el){
+  const c=CUES[eff()];
+  let html='';
+  if(c.kind==='segment'){
+    html=`<div class="card"><div style="font-weight:800;font-size:18px">${esc(c.label)}</div><div class="mut">${esc(c.sub||'')}</div></div>`;
+  }else if(c.kind==='staff'){
+    // read-out award (recipients with no class): everything comes from data
+    const it=ITEM_BY_ID[c.itemId];
+    const line=t('staffInvite')(it.presenter||'our guest',it.name);
+    html=`<div class="card"><div style="font-weight:800;font-size:18px">${esc(it.name)}</div>
+      ${it.presenter?`<div class="s mut" style="font-size:13px">${t('presenter')}: ${esc(it.presenter)}</div>`:''}</div>
+     <div class="card"><span class="k">${t('note')}</span><p class="script">${esc(line)}</p></div>
+     <div class="card"><span class="k">${t('readlist')}</span><ol class="readlist">${it.others.map(r=>`<li><span class="rn">${esc(r.name)}</span>${r.remark?`<span class="eng">${esc(r.remark)}</span>`:''}</li>`).join('')}</ol></div>`;
+  }else{
+    const it=ITEM_BY_ID[c.itemId];
+    const abs=awayMembers(it);
+    const groups=photoGroups(it);
+    html=`<div class="card"><div style="font-weight:800;font-size:18px">${esc(it.id)} · ${esc(it.name)}</div>
+       <div class="chips"><span class="pill">${it.nSeated} ${t('certs')}</span>${it.photoCount>1?`<span class="pill">${it.photoCount} ${t('photos')}</span>`:''}${abs.length?`<span class="pill a">${abs.length} ${t('absent')}</span>`:''}</div></div>
+     <div class="card"><span class="k">${t('note')}</span>
+       <p class="script">${esc(t('inviteLine')(it.presenter||'the presenting guests'))}</p></div>
+     ${groups.map(g=>`<div class="card"><span class="k">${t('readlist')}${g.label?' — '+esc(g.label):''}</span>
+       <ol class="readlist">${g.members.map(m=>{const ab=away(uidM(m)),ex=isExcused(uidM(m));
+         return `<li class="${ab?'abs':''}" data-pop="${uidM(m)}" style="cursor:pointer"><span class="cls">${esc(m.cls)} ${esc(m.no)}</span><span class="rn">${esc(m.name)}</span>${m.eng?`<span class="eng">(${esc(m.eng)})</span>`:''}${ab?`<span class="skiptag">✕ ${ex?t('excused'):t('absent')} — ${t('skip')}</span>`:''}</li>`;}).join('')}</ol></div>`).join('')}
+     ${it.others&&it.others.length?`<div class="card"><span class="k">${t('readlist')} — ${t('staff')}</span>
+       <ol class="readlist">${it.others.map(r=>`<li><span class="rn">${esc(r.name)}</span>${r.remark?`<span class="eng">${esc(r.remark)}</span>`:''}</li>`).join('')}</ol></div>`:''}
+     ${abs.length?`<div class="card alert"><b>${t('absentNow')} (${abs.length})</b>
+       <div class="hint" style="font-size:13px;color:var(--ink)">${abs.map(m=>esc(m.cls)+esc(m.no)+' '+esc(m.name)).join(' · ')}</div>
+       <div class="divider"></div><span class="script" style="font-size:14.5px">${esc(t('repline'))}</span></div>`:''}
+     <div class="card"><span class="k">${t('note')}</span><p class="script">${esc(t('congrats')(it.nSeated))}</p></div>`;
+  }
+  const nx=CUES[eff()+1];
+  if(nx){
+    let nextabs='';
+    if(nx.kind==='award'){const nit=ITEM_BY_ID[nx.itemId];const na=awayMembers(nit);
+      if(na.length)nextabs=`<div class="hint" style="color:var(--warn)">${na.length} ${t('absentNext')}</div>`;}
+    html+=`<div class="card"><span class="k">${t('next')}</span><div style="font-weight:700;margin-top:5px">${esc(nx.label)}</div>${nx.presenter?`<div class="s mut" style="font-size:13px">${esc(nx.presenter)}</div>`:''}${nextabs}</div>`;
+  }
+  el.innerHTML=html;
+}
+function vMedia(el){
+  const cur=CUES[eff()];
+  const it=cur.kind==='award'?ITEM_BY_ID[cur.itemId]:null;
+  const missed=missedPhotos();
+  const warn=missed.length?`<div class="card alert"><span class="k">${t('missedPhotos')}</span><div style="margin-top:4px;font-size:13px">${missed.map(m=>esc(m.label)).join(' · ')}</div></div>`:'';
+  if(!it){el.innerHTML=warn+`<div class="empty">${esc(cur.label)}</div>`;return;}
+  const g=photoGroups(it);
+  el.innerHTML=warn+`<div class="card ${CUE_OF_ITEM[it.id]===S.now?'live':''}"><div style="font-weight:800">${esc(it.id)} · ${esc(it.name)}</div><div class="s mut" style="font-size:12.5px">${g.length} ${t('photos')}</div></div>`+
+   g.map((x,i)=>{const key=it.id+'#'+i;const taken=S.photo[key];
+     const inframe=x.members.filter(m=>!away(uidM(m))).length;
+     return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="k">${esc(x.label||('Photo '+(i+1)))} · ${inframe} ${t('inframe')}</span>
+       <button class="btn ${taken?'sec':''}" data-photo="${esc(key)}" style="min-height:36px;padding:7px 12px">${taken?'✓ '+t('taken'):t('taken')}</button></div>
+       <table class="tbl"><tr><th>Seat</th><th>${t('members')}</th><th>Class</th></tr>
+       ${x.members.map(m=>{const ab=away(uidM(m)),ex=isExcused(uidM(m));return `<tr><td><b>${m.seat||'—'}</b></td><td class="${ab?'strike':''}"><span class="pop" data-pop="${uidM(m)}">${dispName(m)}</span>${ab?(ex?` <span class="pill w">${t('excused')}</span>`:' <span class="pill a">✕</span>'):''}</td><td class="mut">${esc(m.cls)} ${esc(m.no)}</td></tr>`}).join('')}</table></div>`}).join('');
+}
+
+/* ---------- REPORT ---------- */
+// Absentees (absent + excused) in three views: compact (awards collapsed, class
+// filter) · by seat (awards expanded, item filter) · by award (grouped, item filter).
+const RPT_EXP=new Set(); // uids expanded in compact mode — transient, per-render session
+const awardLine=a=>{const it=ITEM_BY_ID[a.item];
+  return `<div class="kv"><span class="kk">${esc(a.item)} ${esc(it?it.name:'')}</span><span class="mut">${esc((it&&it.teachers.join(','))||'')}</span></div>`;};
+const absTag=uid=>{const ex=isExcused(uid);
+  return `<b style="color:var(--${ex?'warn':'red'})">${ex?t('excused'):t('absent')}</b>`;};
+function vReport(el){
+  const mode=sessionStorage.getItem('rptmode')||'compact';
+  const fCls=sessionStorage.getItem('rptcls')||'ALL';
+  const fItem=sessionStorage.getItem('rptitem')||'ALL';
+  const all=STAGE_STUDENTS.filter(s=>away(uidOf(s)));    // absent + excused, seat order
+  const unprep=ITEMS.filter(i=>{const p=S.prep[i.id]||{};return !(p.p||p.d);});
+
+  // filter strip: classes (compact) or award items (seat/award) — only ones that HAVE absentees
+  const clsOpts=[...new Set(all.map(s=>s.cls))].sort();
+  const itemIds=ITEMS.filter(i=>all.some(s=>s.awards.some(a=>a.item===i.id))).map(i=>i.id);
+  const tabsHTML = mode==='compact'
+    ? `<div class="tabs">${['ALL',...clsOpts].map(c=>`<button class="${fCls===c?'on':''}" data-rptcls="${esc(c)}">${c==='ALL'?t('allClasses'):esc(c)}</button>`).join('')}</div>`
+    : `<div class="tabs">${['ALL',...itemIds].map(c=>`<button class="${fItem===c?'on':''}" data-rptitem="${esc(c)}">${c==='ALL'?t('allItems'):esc(c)}</button>`).join('')}</div>`;
+
+  // apply filter
+  let list=all;
+  if(mode==='compact'&&fCls!=='ALL')list=all.filter(s=>s.cls===fCls);
+  if(mode==='seat'&&fItem!=='ALL')list=all.filter(s=>s.awards.some(a=>a.item===fItem));
+
+  let body='';
+  if(mode==='compact'){
+    body=list.length?`<div class="card" style="padding:4px 14px">`+list.map(s=>{
+      const uid=uidOf(s), ex=isExcused(uid), open=RPT_EXP.has(uid);
+      return `<div class="lrow"><div class="seatnum sm ${ex?'exc':'abs'}">${s.seat}</div>
+        <div class="nm" data-pop="${uid}"><div class="n">${dispName(s)}</div><div class="s">${esc(s.cls)} ${esc(s.no)} · ${absTag(uid)}</div></div>
+        <button class="btn sec" data-rexp="${uid}" style="min-height:32px;padding:5px 10px;font-size:12.5px">${s.awards.length} ${open?'▴':'▾'}</button></div>
+       ${open?`<div style="padding:0 0 8px 51px">${s.awards.map(awardLine).join('')}</div>`:''}`;
+    }).join('')+`</div>`:`<div class="empty">${t('noAbsInFilter')}</div>`;
+  }else if(mode==='seat'){
+    body=list.length?list.map(s=>{const uid=uidOf(s), ex=isExcused(uid);
+      const aw=fItem==='ALL'?s.awards:s.awards.filter(a=>a.item===fItem);
+      return `<div class="card"><div class="lrow"><div class="seatnum sm ${ex?'exc':'abs'}">${s.seat}</div>
+        <div class="nm" data-pop="${uid}"><div class="n">${dispName(s)}</div><div class="s">${esc(s.cls)} ${esc(s.no)} · ${absTag(uid)}</div></div></div>
+        ${aw.map(awardLine).join('')}</div>`;
+    }).join(''):`<div class="empty">${t('noAbsInFilter')}</div>`;
+  }else{ // award: group by item, ITEMS order, only groups with absentees
+    const groups=ITEMS.filter(i=>fItem==='ALL'||i.id===fItem)
+      .map(i=>({it:i,mem:all.filter(s=>s.awards.some(a=>a.item===i.id))}))
+      .filter(g=>g.mem.length);
+    list=all.filter(s=>groups.some(g=>g.mem.includes(s))); // unique students across shown groups
+    body=groups.length?groups.map(g=>`<div class="card">
+      <div style="font-weight:700">${esc(g.it.id)} · ${esc(g.it.name)} <span class="pill a" style="margin-left:4px">${g.mem.length}</span></div>
+      ${g.it.presenter?`<div class="s mut" style="font-size:12.5px">${esc(g.it.presenter)}</div>`:''}
+      <div style="margin-top:6px">${g.mem.map(s=>{const uid=uidOf(s), ex=isExcused(uid);
+        return `<div class="lrow"><div class="seatnum sm ${ex?'exc':'abs'}">${s.seat}</div>
+          <div class="nm" data-pop="${uid}"><div class="n">${dispName(s)}</div><div class="s">${esc(s.cls)} ${esc(s.no)} · ${absTag(uid)}</div></div></div>`;}).join('')}</div>
+      <div class="hint">${esc(t('repline'))}</div></div>`).join(''):`<div class="empty">${t('noAbsInFilter')}</div>`;
+  }
+  const count=(list.length===all.length)?`${all.length}`:`${list.length} ${t('of')} ${all.length}`;
+
+  el.innerHTML=`<button class="btn sec" data-go="coord" style="margin-top:12px">‹ ${t('coord')}</button>
+   <div class="card"><div class="kv"><span class="kk">${t('progress')}</span><span><b>${S.now+1} / ${CUES.length}</b> · ${Math.round(S.now/(CUES.length-1)*100)}%</span></div>
+   ${S.started?`<div class="kv"><span class="kk">${t('running')}</span><span>${Math.floor((Date.now()-S.started)/60000)} min</span></div>`:''}</div>
+   <h2>${t('absentList')} (${count})</h2>
+   <div class="tabs">${[['compact',t('mCompact')],['seat',t('mSeat')],['award',t('mAward')]].map(([k,lab])=>`<button class="${mode===k?'on':''}" data-rptmode="${k}">${lab}</button>`).join('')}</div>
+   ${all.length?tabsHTML:''}
+   ${all.length?body:'<div class="empty">—</div>'}
+   <h2>${t('unprepped')} (${unprep.length})</h2>
+   ${unprep.length?`<div class="card">${unprep.map(i=>`<div class="kv"><span class="kk">${esc(i.id)}</span><span>${esc(i.name)}</span></div>`).join('')}</div>`:'<div class="empty">—</div>'}`;
+}
+
+/* ---------- SEAT MAP ---------- */
+// Shared grid builder. Derives the row count from the real seating so the LAST
+// hall row is always rendered and every row emits exactly `perRow` cells
+// (trailing empties drawn) — columns stay aligned. Each row is labelled with
+// its seat-number range (1–17, 18–34, …) on the right.
+function seatGridHTML(it,att){
+  // att=true -> whole-hall attendance coloring (ignores `it`); else award-membership coloring.
+  // S.mapflip flips the perspective to the view FROM the stage: last row on top,
+  // stage label at the bottom, and each row mirrored (highest seat position leftmost).
+  const memberBySeat={}; if(it) it.members.forEach(m=>{if(m.seat)memberBySeat[m.seat]=m;});
+  const perRow=DATA.meta.seatsPerRow;
+  const maxSeat=STUDENTS.reduce((mx,s)=>Math.max(mx,s.seat||0),0);
+  const nRows=Math.max(DATA.meta.totalRows,Math.ceil(maxSeat/perRow));
+  const flip=!!S.mapflip;
+  let rows='';
+  const rSeq=[]; for(let r=1;r<=nRows;r++)rSeq.push(r); if(flip)rSeq.reverse();
+  for(const r of rSeq){
+    const lo=(r-1)*perRow+1, hi=r*perRow;
+    let cells='';
+    const pSeq=[]; for(let p=1;p<=perRow;p++)pSeq.push(p); if(flip)pSeq.reverse();
+    for(const p of pSeq){
+      const seat=(r-1)*perRow+p;
+      const stu=BY_SEAT[seat];
+      if(!stu){cells+=`<div class="seatcell empty"></div>`;continue;}
+      const uid=uidOf(stu);
+      let cls='';
+      if(att){
+        cls = cellCls(uid);                       // whole-hall attendance colours
+      }else{
+        // award map: this award's members in navy; only those genuinely away are
+        // recoloured, so it agrees with every other view via effStatus
+        const m=memberBySeat[seat];
+        cls = m?(away(uid)?EFF[effStatus(uid)].cell:'on'):'';
+      }
+      cells+=`<div class="seatcell ${cls}" data-pop="${uid}" title="${esc(stu.cls)} ${esc(stu.no)} ${esc(stu.name)}">${seat}</div>`;
+    }
+    rows+=`<div class="maprow"><div class="maplab">R${r}</div><div class="mapcells" style="grid-template-columns:repeat(${perRow},minmax(0,1fr))">${cells}</div><div class="maplab end">${lo}–${hi}</div></div>`;
+  }
+  const stageLab=`<div class="stagelab">${flip?'▼':'▲'} ${t('stage')}</div>`;
+  return flip ? `<div class="mapbox">${rows}</div>${stageLab}` : `${stageLab}<div class="mapbox">${rows}</div>`;
+}
+function flipBtn(){return `<button class="btn sec" data-act="mapflip" style="min-height:34px;padding:6px 10px">${S.mapflip?t('normalView'):t('flipView')}</button>`;}
+function seatLegend(){return `<div class="chips"><span class="pill b">${t('collect')}</span><span class="pill a">${t('absent')}</span><span class="pill w">${t('excused')}</span><span class="pill">${t('others')}</span></div>`;}
+function vSeatmap(el,id){
+  const cur=effAwardItem();
+  const MAIN=ITEMS.filter(i=>i.kind!=='others');
+  const it=id?ITEM_BY_ID[id]:(cur||MAIN[0]);
+  const tabs=`<div class="tabs">${MAIN.map(x=>`<button class="${x.id===it.id?'on':''}" data-go="seatmap/${encodeURIComponent(x.id)}">${esc(x.id)}</button>`).join('')}</div>`;
+  el.innerHTML=`${tabs}
+   <div class="card ${CUE_OF_ITEM[it.id]===S.now?'live':''}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="font-weight:800">${esc(it.id)} · ${esc(it.name)}</div>${flipBtn()}</div>
+     ${seatLegend()}</div>
+   <div class="card">${seatGridHTML(it)}</div>`;
+}
+/* ---------- ATTENDANCE MAP (whole hall, sign-in focus) ---------- */
+function vAttMap(el){
+  // The five effStatus buckets partition the roster exactly and mirror the cell colours.
+  el.innerHTML=`
+   <div class="stats">
+    <div><div class="v" style="color:var(--navy)">${effCount('present')}</div><div class="k">${t('present')}</div></div>
+    <div><div class="v" style="color:var(--good)">${effCount('toconfirm')}</div><div class="k">${t('toConfirm')}</div></div>
+    <div><div class="v" style="color:#b98a00">${effCount('blank')}</div><div class="k">${t('blank')}</div></div>
+    <div><div class="v" style="color:var(--red)">${effCount('absent')}</div><div class="k">${t('absent')}</div></div>
+    <div><div class="v" style="color:var(--warn)">${effCount('excused')}</div><div class="k">${t('excused')}</div></div>
+   </div>
+   <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+     <div class="chips" style="margin-top:0"><span class="pill b">${t('present')}</span><span class="pill g">${t('toConfirm')}</span><span class="pill" style="background:#f0b429;border-color:#f0b429;color:#3a2b00">${t('blank')}</span><span class="pill a">${t('absent')}</span><span class="pill w">${t('excused')}</span></div>
+     ${flipBtn()}
+   </div></div>
+   <div class="card">${seatGridHTML(null,true)}</div>`;
+}
+// Quick-look popup: locate a student and close immediately.
+function openSeatmapModal(id){
+  const it=id?ITEM_BY_ID[id]:(effAwardItem()||ITEMS[0]);
+  const box=document.getElementById('modalbox');
+  box.innerHTML=`<div class="mhead"><div class="t">${t('seatmap')}<div class="hint">${esc(it.id)} · ${esc(it.name)}</div></div><button class="mclose" data-close="1">✕</button></div>
+   <div style="margin:8px 0">${seatLegend()}</div>
+   ${seatGridHTML(it)}`;
+  document.getElementById('modalwrap').classList.add('open');
+}
+
+/* ---------- STUDENT POPUP ---------- */
+function openStudent(uid){
+  const s=BY_UID[uid]; if(!s)return;
+  const rem=remaining(s,S.now);
+  const box=document.getElementById('modalbox');
+  // single-row seat map: the student's hall row, their seat highlighted
+  let miniHTML='';
+  if(s.row){
+    const perRow=DATA.meta.seatsPerRow, rowStart=(s.row-1)*perRow+1;
+    let mini='';
+    for(let p=0;p<perRow;p++){const seat=rowStart+p;const o=BY_SEAT[seat];
+      if(!o){mini+=`<div class="seatcell empty"></div>`;continue;}
+      mini+=`<div class="seatcell ${seat===s.seat?'me':''}" title="${esc(o.cls)} ${esc(o.no)} ${esc(o.name)}">${seat}</div>`;}
+    miniHTML=`<div class="hint" style="margin-top:8px">Row ${s.row} · #${s.pos} from left</div><div class="minimap">${mini}</div>`;
+  }
+  box.innerHTML=`<div class="mhead"><div class="t">${dispName(s)}<div class="hint">${esc(s.cls)} ${esc(s.no)}</div></div><button class="mclose" data-close="1">✕</button></div>
+   <div class="mseat"><div class="v">${s.seat||'—'}</div><div><div class="k">${t('seat')}</div><div class="hint">${s.row?`Row ${s.row} · #${s.pos} from left`:t('notOnStage')}</div></div>
+     <div style="margin-left:auto">${S.role==='coord'?statusSet(uid,true):statusTag(uid)}</div></div>
+   ${miniHTML}
+   <div class="hint" style="margin:8px 0 6px">${t('goup')} <b>${s.goCount}</b> ${t('times')} · ${rem.length} ${t('more')}</div>
+   ${s.awards.map(a=>{const idx=CUE_OF_ITEM[a.item];const st=idx<S.now?'✓':idx===S.now?'●':'○';const col=idx<S.now?'var(--good)':idx===S.now?'var(--red)':'var(--muted)';const it=ITEM_BY_ID[a.item];
+     return `<div class="lrow"><div class="award-status" style="color:${col}">${st}</div>
+      <div class="nm"><div class="n">${esc(a.item)} · ${esc(it?it.name:a.cat)}${a.rep===false?` <span class="pill w">${t('notOnStage')}</span>`:''}</div><div class="s">${esc(a.remark||a.sub||'')}${a.presenter?' · '+esc(a.presenter):''}</div></div></div>`}).join('')}`;
+  document.getElementById('modalwrap').classList.add('open');
+}
+function openGlobalSearch(){
+  const box=document.getElementById('modalbox');
+  box.innerHTML=`<div class="mhead"><div class="t">${t('student')}</div><button class="mclose" data-close="1">✕</button></div>
+   <input class="search" id="ginput" placeholder="${esc(t('searchph'))}" autocomplete="off" style="margin-top:10px">
+   <div id="gresults" class="stack" style="margin-top:10px"></div>`;
+  document.getElementById('modalwrap').classList.add('open');
+  const inp=document.getElementById('ginput');
+  inp.oninput=()=>renderSearch(inp.value,'gresults',seat=>openStudent(uidOf(BY_SEAT[seat])));
+  setTimeout(()=>inp.focus(),50);
+}
+function closeModal(){document.getElementById('modalwrap').classList.remove('open');}
+
+/* ---------- coordinator: event switcher (hosted modes) ---------- */
+async function openEventSwitcher(){
+  const box=document.getElementById('modalbox');
+  box.innerHTML=`<div class="mhead"><div class="t">${t('switchEvent')}</div><button class="mclose" data-close="1">✕</button></div><div class="empty" id="evlist">…</div>`;
+  document.getElementById('modalwrap').classList.add('open');
+  try{
+    const j=await API.get('events');
+    const evs=(j&&j.events)||[];
+    document.getElementById('evlist').outerHTML=evs.length?evs.map(m=>`<div class="lrow" data-evswitch="${esc(m.id)}" style="cursor:pointer">
+      <div class="nm"><div class="n">${esc(m.event||m.id)}</div><div class="s">${esc(m.id)}${m.date?' · '+esc(m.date):''}${m.school?' · '+esc(m.school):''}</div></div>
+      ${m.id===(j.active||'')?'<span class="pill b">● '+t('live')+'</span>':''}</div>`).join(''):`<div class="empty">—</div>`;
+  }catch(e){const el=document.getElementById('evlist');if(el)el.textContent=String(e&&e.message||e);}
+}
+async function doSwitchEvent(id){
+  if(id===EVENT_ID){closeModal();return;}
+  let code=''; try{code=localStorage.getItem('pg:admincode')||'';}catch(e){}
+  if(!code){code=prompt(t('adminPrompt'))||'';if(!code)return;}
+  try{
+    await API.post('events',{active:id,adminCode:code});
+    try{localStorage.setItem('pg:admincode',code);}catch(e){}
+    closeModal();rebootstrap();
+  }catch(e){
+    try{localStorage.removeItem('pg:admincode');}catch(e2){}
+    alert(t('switchFail')+': '+String(e&&e.message||e));
+  }
+}
+
+/* ---------- actions ---------- */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act],[data-go],[data-jump],[data-prep],[data-line],[data-setstatus],[data-seatmap],[data-statuscls],[data-photo],[data-pop],[data-close],[data-ack],[data-signin],[data-rptmode],[data-rptcls],[data-rptitem],[data-rexp],[data-evswitch]');
+  if(!el)return;
+  const d=el.dataset;
+  if(d.close){closeModal();return;}
+  if(d.evswitch!==undefined){doSwitchEvent(d.evswitch);return;}
+  if(d.pop){openStudent(d.pop);return;}
+  if(d.go!==undefined){ if(['coord','mc','awards','lineup','student','reg','media'].includes(d.go)){S.role=d.go;save();} setHash(d.go);return;}
+  if(d.jump!==undefined){S.now=+d.jump;OV=null;save();render();return;}
+  if(d.prep!==undefined){const[id,f]=d.prep.split('|');const pr=S.prep[id]=S.prep[id]||{};pr[f]=!pr[f];save();render();return;}
+  if(d.ack!==undefined){S.ack[d.ack]=true;save();render();return;}
+  if(d.signin!==undefined){const uid=d.signin;const want=!signedEff(uid);
+    if(want===!!S.signin[uid])delete STAGE[uid];else STAGE[uid]=want; // stage only; prune no-op back to committed
+    saveStage();render();return;} // sign-in never changes status, never pushes — coordinator Confirm does
+  if(d.line!==undefined){S.lined[d.line]=!S.lined[d.line];save();render();return;}
+  if(d.photo!==undefined){S.photo[d.photo]=!S.photo[d.photo];save();render();return;}
+  if(d.seatmap!==undefined){openSeatmapModal(decodeURIComponent(d.seatmap));return;}
+  if(d.statuscls!==undefined){sessionStorage.setItem('statuscls',d.statuscls);render();return;}
+  if(d.rptmode!==undefined){sessionStorage.setItem('rptmode',d.rptmode);render();return;}
+  if(d.rptcls!==undefined){sessionStorage.setItem('rptcls',d.rptcls);render();return;}
+  if(d.rptitem!==undefined){sessionStorage.setItem('rptitem',d.rptitem);render();return;}
+  if(d.rexp!==undefined){if(RPT_EXP.has(d.rexp))RPT_EXP.delete(d.rexp);else RPT_EXP.add(d.rexp);render();return;}
+  if(d.setstatus!==undefined){const[uid,v]=d.setstatus.split('|');
+    if(S.status[uid]===v)delete S.status[uid];else S.status[uid]=v; // tap active state again to clear (back to unmarked)
+    save();render();
+    if(d.keepmodal)openStudent(uid);
+    return;}
+  const a=d.act;
+  if(a==='home')setHash('home');
+  else if(a==='gsearch')openGlobalSearch();
+  else if(a==='lang'){S.lang=S.lang==='en'?'zh':'en';save();render();}
+  else if(a==='theme'){S.theme=S.theme==='dark'?'light':(S.theme==='light'?'auto':'dark');save();render();}
+  else if(a==='advance'){if(S.now<CUES.length-1)S.now++;OV=null;save();render();}
+  else if(a==='back'){if(S.now>0)S.now--;OV=null;save();render();}
+  else if(a==='stepfwd'){const i=eff();if(i<CUES.length-1){OV=i+1;if(OV===S.now)OV=null;}render();}
+  else if(a==='stepback'){const i=eff();if(i>0){OV=i-1;if(OV===S.now)OV=null;}render();}
+  else if(a==='golive'){OV=null;render();}
+  else if(a==='startclock'){S.started=Date.now();save();render();}
+  else if(a==='confirmpres'){ // signed-in -> Present; nobody else touched
+    const signed=STAGE_STUDENTS.filter(s=>S.signin[uidOf(s)]);
+    if(confirm(t('confirmPresentMsg')(signed.length,stageCount()))){
+      signed.forEach(s=>{S.status[uidOf(s)]='present';});
+      save();render();}}
+  else if(a==='confirmabs'){ // blank (no sign-in, no status) -> Absent; signed-in/present/excused untouched
+    const blank=STAGE_STUDENTS.filter(s=>effStatus(uidOf(s))==='blank');
+    if(confirm(t('confirmAbsentMsg')(blank.length))){
+      blank.forEach(s=>{S.status[uidOf(s)]='absent';});
+      save();render();}}
+  else if(a==='mapflip'){S.mapflip=!S.mapflip;save();render();}
+  else if(a==='commitsignin'){let n=0;
+    for(const uid in STAGE){const want=STAGE[uid],has=!!S.signin[uid];
+      if(want!==has){if(want)S.signin[uid]=Date.now();else delete S.signin[uid];n++;}}
+    STAGE={};saveStage();if(n)save();render();}
+  else if(a==='resetatt'){if(confirm(t('resetAttConfirm'))){S.status={};S.signin={};save();render();}}
+  else if(a==='reset'){if(confirm('Reset live position, prep, attendance, lineup, photos?')){const l=S.lang,th=S.theme;S=DEF();S.lang=l;S.theme=th;OV=null;save();
+    if(API.on){API.post('state',{e:EVENT_ID,reset:1}).then(j=>{if(j&&typeof j.rev==='number'){SYNC.rev=j.rev;SYNC.base=sharedSnap();}}).catch(()=>{});}
+    setHash('home');render();}}
+  else if(a==='switchevent')openEventSwitcher();
+});
+// mobile: horizontal swipe navigation. dir +1 = swipe left = next.
+// lineup: switch award item · awards/coord: step the PREVIEW pointer (never LIVE)
+// reg: switch class tab · status: switch class filter. seatmap/attmap: no swipe.
+const SWIPE_VIEWS=['lineup','awards','coord','reg','status'];
+function swipeNav(v,dir){
+  if(v==='lineup'){
+    const it=lineupItem();if(!it)return;
+    const MAIN=ITEMS.filter(x=>x.kind!=='others');
+    const i=MAIN.findIndex(x=>x.id===it.id), ni=i+dir;
+    if(ni<0||ni>=MAIN.length)return;
+    setHash('lineup/'+encodeURIComponent(MAIN[ni].id));
+  }else if(v==='awards'||v==='coord'){
+    const i=eff()+dir;
+    if(i<0||i>=CUES.length)return;
+    OV=(i===S.now)?null:i;render();
+  }else if(v==='reg'){
+    const classes=[...new Set(STAGE_STUDENTS.map(s=>s.cls))].sort();
+    let i=classes.indexOf(sessionStorage.getItem('regcls'));if(i<0)i=0;
+    const ni=i+dir;if(ni<0||ni>=classes.length)return;
+    sessionStorage.setItem('regcls',classes[ni]);render();
+  }else if(v==='status'){
+    const classes=['ALL',...[...new Set(STAGE_STUDENTS.map(s=>s.cls))].sort()];
+    let i=classes.indexOf(sessionStorage.getItem('statuscls')||'ALL');if(i<0)i=0;
+    const ni=i+dir;if(ni<0||ni>=classes.length)return;
+    sessionStorage.setItem('statuscls',classes[ni]);render();
+  }
+}
+let swX=0,swY=0,swOn=false;
+document.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1){swOn=false;return;}
+  // a drag that STARTS inside a horizontally scrollable strip belongs to that strip
+  // (the item / class / award tabs) — never treat it as a view swipe
+  if(e.target.closest('.tabs,.mapbox,.scroll')){swOn=false;return;}
+  swX=e.touches[0].clientX;swY=e.touches[0].clientY;swOn=true;
+},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(!swOn)return;swOn=false;
+  if(document.getElementById('modalwrap').classList.contains('open'))return;
+  const v=(location.hash.replace('#','').split('/'))[0]||'home';
+  if(!SWIPE_VIEWS.includes(v))return;
+  const dx=e.changedTouches[0].clientX-swX, dy=e.changedTouches[0].clientY-swY;
+  if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.4)return; // decisive horizontal only
+  swipeNav(v,dx<0?1:-1);
+},{passive:true});
+boot();
+</script>
+</body>
+</html>

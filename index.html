@@ -1,0 +1,1249 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>頒獎典禮系統 Prize-Giving Console — 免費開源學校典禮管理工具</title>
+<meta name="description" content="免費開源的學校頒獎典禮運作系統:匯入得獎名單、智能挑選上台代表、編排座位與拍照分組,典禮當日總控、司儀、列隊、簽到、攝影等七個崗位即時同步。可產生單機離線檔案,或以 Google Apps Script、Vercel 部署。">
+<meta name="keywords" content="頒獎典禮,頒獎禮系統,學校典禮,典禮流程,得獎名單,座位表,司儀稿,學校管理,開源,prize giving,award ceremony,school ceremony,open source,Hong Kong">
+<meta name="author" content="MrLamAi">
+<meta name="theme-color" content="#1f4e79">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8F%86%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="assets/og-image.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="頒獎典禮系統 Prize-Giving Console">
+<meta property="og:title" content="頒獎典禮系統 Prize-Giving Console">
+<meta property="og:description" content="免費開源的學校頒獎典禮運作系統:匯入得獎名單、智能挑選上台代表、編排座位與拍照分組,典禮當日總控、司儀、列隊、簽到、攝影等七個崗位即時同步。可產生單機離線檔案,或以 Google Apps Script、Vercel 部署。">
+<meta property="og:image" content="assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_HK">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="頒獎典禮系統 Prize-Giving Console">
+<meta name="twitter:description" content="Free open-source console for school prize-giving ceremonies: import winners, pick stage representatives, plan photos and seating, then run the day with seven live-synced roles — offline single file, Google Apps Script, or Vercel.">
+<meta name="twitter:image" content="assets/og-image.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication",
+ "name":"頒獎典禮系統 Prize-Giving Console",
+ "alternateName":"Prize-Giving Console",
+ "applicationCategory":"BusinessApplication",
+ "applicationSubCategory":"School event management",
+ "operatingSystem":"Any (web browser)",
+ "description":"免費開源的學校頒獎典禮運作系統:匯入得獎名單、智能挑選上台代表、編排座位與拍照分組,典禮當日總控、司儀、列隊、簽到、攝影等七個崗位即時同步。可產生單機離線檔案,或以 Google Apps Script、Vercel 部署。",
+ "inLanguage":["zh-Hant","en"],
+ "isAccessibleForFree":true,
+ "license":"https://opensource.org/licenses/MIT",
+ "offers":{"@type":"Offer","price":"0","priceCurrency":"HKD"},
+ "featureList":["匯入得獎名單 (Excel / CSV / 回條)","智能挑選上台代表","拍照分組規劃","自動座位編排","七個崗位即時同步","離線單機運行"]}
+</script>
+<script>
+/* absolute URLs for crawlers that require them; harmless for forks, which
+   resolve against their own origin */
+(function(){var b=location.origin+location.pathname.replace(/[^/]*$/,'');
+ document.querySelectorAll('meta[property="og:image"],meta[name="twitter:image"]').forEach(function(m){
+   if(!/^https?:/.test(m.content))m.content=b+m.content;});
+ var u=document.createElement('meta');u.setAttribute('property','og:url');u.content=location.origin+location.pathname;
+ document.head.appendChild(u);
+ var c=document.createElement('link');c.rel='canonical';c.href=location.origin+location.pathname;
+ document.head.appendChild(c);})();
+</script>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#fff; --ink:#16233a; --mut:#5b6b83; --line:#e2e8f2;
+    --brand:#1f3a5f; --brand2:#2f5e9e; --ok:#1a7f4b; --okbg:#e6f6ec;
+    --warn:#8a5a00; --warnbg:#fff4dd; --err:#a4232b; --errbg:#fdeaea; --accent:#2f5e9e;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{ --bg:#0e1524; --card:#152033; --ink:#e8eef7; --mut:#9db0cc; --line:#25324a;
+      --brand:#7ea6db; --brand2:#2f5e9e; --ok:#4bd08a; --okbg:#12301f; --warn:#f0c46b;
+      --warnbg:#332a12; --err:#ff8b8b; --errbg:#331717; --accent:#7ea6db; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans HK","Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--brand);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  header h1{font-size:17px;margin:0;font-weight:700}
+  header .sp{flex:1}
+  header a{color:#fff;font-weight:600;text-decoration:none;font-size:13px;opacity:.9}
+  .wrap{max-width:1020px;margin:0 auto;padding:18px 16px 80px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .stepno{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;font-size:14px;margin-right:8px;flex-shrink:0}
+  .card h2{margin:0 0 4px;font-size:15px;letter-spacing:.02em;color:var(--brand);display:flex;align-items:center}
+  .card h3{margin:14px 0 6px;font-size:13px;color:var(--brand)}
+  .card p.hint{margin:2px 0 12px;color:var(--mut);font-size:13px}
+  label{display:block;font-size:12px;color:var(--mut);margin:0 0 4px;font-weight:600}
+  input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:14px;font-family:inherit}
+  textarea{font:13px/1.4 ui-monospace,Consolas,monospace}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--brand2);color:#fff}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+  button.sm{padding:5px 10px;font-size:13px}
+  button.danger{background:transparent;border:1px solid var(--err);color:var(--err)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  a.link{color:var(--accent);font-weight:600;text-decoration:none}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+  .badge{display:inline-block;padding:1px 8px;border-radius:20px;font-size:11px;font-weight:700;border:1px solid var(--line);color:var(--mut)}
+  .badge.on{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+  .badge.warn{background:var(--warnbg);color:var(--warn);border-color:var(--warn)}
+  .badge.err{background:var(--errbg);color:var(--err);border-color:var(--err)}
+  .stat{display:inline-flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:88px}
+  .stat b{font-size:22px}
+  .stat span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+  .qa{margin:6px 0;padding:8px 12px;border-radius:8px;font-size:13px}
+  .qa.err{background:var(--errbg);color:var(--err);border:1px solid var(--err)}
+  .qa.warn{background:var(--warnbg);color:var(--warn)}
+  .qa.ok{background:var(--okbg);color:var(--ok)}
+  .muted{color:var(--mut)}
+  .drop{border:2px dashed var(--line);border-radius:10px;padding:20px;text-align:center;color:var(--mut);cursor:pointer}
+  .drop.hot{border-color:var(--accent);color:var(--accent)}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--brand);color:#fff;padding:10px 18px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60;max-width:90%}
+  #toast.show{opacity:1}
+  .hidden{display:none!important}
+  .modecard{border:2px solid var(--line);border-radius:12px;padding:14px;cursor:pointer}
+  .modecard.on{border-color:var(--brand2);box-shadow:0 0 0 2px var(--brand2) inset}
+  .modecard b{font-size:15px}
+  .modecard .tagline{font-size:12px;color:var(--mut);margin-top:4px}
+  .awardbox{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+  .awardbox .ttl{font-weight:700}
+  .chip{display:inline-block;border:1px solid var(--line);border-radius:14px;padding:1px 9px;font-size:12px;margin:2px 3px 2px 0;color:var(--mut)}
+  .chip.rep{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+  .memrow{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:13px;border-top:1px dashed var(--line)}
+  .memrow:first-child{border-top:0}
+  .memrow .why{color:var(--mut);font-size:11.5px}
+  .seatgrid{display:flex;flex-direction:column;gap:2px;overflow-x:auto;padding:6px 0}
+  .seatrow{display:flex;gap:2px;align-items:center}
+  .seatlab{width:26px;font-size:10px;font-weight:800;color:var(--mut);flex-shrink:0;text-align:center}
+  .seatcell{width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:9px;border:1px solid var(--line);border-radius:3px;color:var(--mut);cursor:pointer;flex-shrink:0}
+  .seatcell.on{background:var(--brand2);border-color:var(--brand2);color:#fff;font-weight:700}
+  .seatcell.sel{outline:2px solid var(--err)}
+  .seatcell.empty{cursor:pointer;color:transparent}
+  .batch{border:1px dashed var(--line);border-radius:8px;padding:8px;margin:6px 0}
+  ol.steps{margin:8px 0;padding-left:22px;font-size:14px}
+  ol.steps li{margin:6px 0}
+  .srcchips{margin:8px 0}
+  code{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12.5px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏆 頒獎典禮系統 Prize-Giving Console</h1>
+  <div class="sp"></div>
+  <a href="console.html?demo=1" target="_blank">▶ 試用示範 Try the demo ↗</a>
+  <a href="docs/guide.html" target="_blank">📖 使用指南 Guide ↗</a>
+  <a href="https://github.com/MrLamAi/prize-giving-console" target="_blank" rel="noopener"
+     title="原始碼 Source code on GitHub" aria-label="GitHub" style="display:flex;align-items:center;gap:5px">
+    <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+    GitHub</a>
+</header>
+
+<div class="wrap">
+
+  <div class="card">
+    <p class="hint" style="font-size:14px;margin:0 0 10px">
+      一頁完成頒獎典禮籌備:匯入得獎名單 → 設定拍照/上台代表/座位 → 選擇部署方式。
+      Run a school prize-giving ceremony from one page: import winners, plan photos and stage
+      representatives, then deploy — a single offline file, free Google hosting, or Vercel.
+    </p>
+    <div class="row">
+      <a class="link" href="console.html?demo=1" target="_blank"
+         style="border:1px solid var(--accent);border-radius:8px;padding:7px 14px">▶ 先試用示範 console(虛構資料,毋須設定)Try the demo console</a>
+      <span class="muted" style="font-size:12.5px">176 名虛構學生的完整典禮,七個崗位即開即用。
+        A full fictional ceremony — all seven roles, no setup.</span>
+    </div>
+  </div>
+
+  <!-- ================= STEP 1 ================= -->
+  <div class="card">
+    <h2><span class="stepno">1</span>建立獎項結構 Build the award structure</h2>
+    <p class="hint">兩種方式任選其一(可並用)。Use either route — or both.</p>
+    <div class="cols">
+      <div class="awardbox">
+        <b>🤖 方式一 · AI 協助 AI assist</b>
+        <p class="hint">複製提示貼入任何 AI(ChatGPT / Claude / Gemini),回答關於獎項的問題,
+          完成後將回覆貼回此處。<b>學生真實姓名切勿貼入 AI</b>——名單留待第 2 步上載。
+          Copy the prompt into an AI chat, answer its questions, then paste its reply below.
+          <b>Never paste real student names into an AI.</b></p>
+        <div class="row">
+          <button id="copyPrompt" class="ghost sm">📋 複製 AI 提示 Copy AI prompt</button>
+          <a class="link" href="samples/ai-workbook-prompt.txt" target="_blank" style="font-size:12.5px">檢視 view ↗</a>
+        </div>
+        <div style="height:8px"></div>
+        <textarea id="pastebox" rows="5" placeholder="### PG-IMPORT v2&#10;# Config&#10;SCHOOL: …&#10;# Awards&#10;| AwardID | Name | …"></textarea>
+        <div style="height:8px"></div>
+        <button id="pastego" class="ghost sm">貼上 AI 回覆 Paste AI answer</button>
+      </div>
+      <div class="awardbox">
+        <b>📗 方式二 · 傳統 Excel</b>
+        <p class="hint">下載範本工作簿(內附雙語說明),填妥 <code>Config</code>/<code>Awards</code>
+          (或全套)後於第 2 步上載。Download the sample workbook (bilingual instructions
+          inside), fill it in, upload in Step 2.</p>
+        <a class="link" href="samples/PrizeGiving_SAMPLE.xlsx" download>⬇ 範本 Excel Sample workbook</a><br>
+        <a class="link" href="samples/PrizeGiving_SAMPLE.csv" download style="font-size:12.5px">⬇ 純名單 CSV Roster-only sample</a>
+      </div>
+    </div>
+    <p id="parseErr" class="qa err hidden"></p>
+  </div>
+
+  <!-- ================= STEP 2 ================= -->
+  <div class="card">
+    <h2><span class="stepno">2</span>匯入得獎名單 Load the winners list</h2>
+    <p class="hint">所有解析均在<b>你的瀏覽器</b>內完成——在你部署自己的後台之前,名單不會離開這部電腦。
+      Everything is parsed in your browser; names never leave this computer.</p>
+    <div id="srcchips" class="srcchips"></div>
+
+    <h3>A · 上載檔案 Upload (.xlsx / .csv)</h3>
+    <div id="drop" class="drop">📄 點擊或拖放工作簿/名單 CSV Click or drop the file here</div>
+    <input id="file" type="file" accept=".xlsx,.xls,.csv,.md,.txt" class="hidden">
+
+    <h3>B · 逐獎貼上名單 Paste one award's winners</h3>
+    <p class="hint">選擇一個獎項,直接自 Excel 複製貼上該獎名單(班別、學號、姓名…),全程無需認識
+      AwardID。Pick an award, paste rows copied straight from Excel.</p>
+    <div class="row">
+      <select id="pa_award" style="max-width:340px"><option value="">— 請先於第 1 步建立獎項 add awards in Step 1 first —</option></select>
+      <button id="pa_go" class="ghost sm">預覽 Preview</button>
+    </div>
+    <textarea id="pa_box" rows="3" placeholder="1A&#9;3&#9;陳小明&#9;Chan Siu Ming"></textarea>
+    <div id="pa_preview"></div>
+
+    <h3>C · 一次過拖入所有回條 Drop all reply slips</h3>
+    <p class="hint">將<a class="link" href="samples/ReplySlip_TEMPLATE.xlsx" download>回條範本 ⬇</a>
+      分發各負責老師;收齊後全部一次拖入此處——獎項名稱自動對應。
+      Hand the template to each teacher-in-charge, then drop ALL the returned files here.</p>
+    <div id="slipdrop" class="drop">📥 拖入所有回條(可多檔)Drop every reply slip here</div>
+    <input id="slipfile" type="file" accept=".xlsx,.xls" multiple class="hidden">
+    <div id="slipMap"></div>
+  </div>
+
+  <!-- ================= QA ================= -->
+  <div id="qaCard" class="card hidden">
+    <h2>✔ 自動檢查 Checks</h2>
+    <div id="stats" class="row" style="margin:8px 0 4px"></div>
+    <div id="qa"></div>
+    <div id="itemsWrap" style="overflow:auto;max-height:300px;border:1px solid var(--line);border-radius:8px;margin-top:10px"></div>
+  </div>
+
+  <!-- ================= STEP 3 ================= -->
+  <div id="setupCard" class="card hidden">
+    <h2><span class="stepno">3</span>設定典禮 Set up the ceremony</h2>
+
+    <h3>⚙ 活動設定 Event settings</h3>
+    <div class="grid">
+      <div><label>活動編號 Event ID</label><input id="f_id" placeholder="2627"></div>
+      <div><label>學校 School</label><input id="f_school"></div>
+      <div><label>活動名稱 Event title</label><input id="f_event"></div>
+      <div><label>日期 Date</label><input id="f_date"></div>
+      <div><label>每行座位 Seats per row</label><input id="f_spr" type="number" min="1"></div>
+      <div><label>行數(留空自動)Total rows</label><input id="f_rows" type="number" min="0"></div>
+      <div><label>入場密碼 Gate passcode</label><input id="f_gate" placeholder="建議 8 字以上"></div>
+    </div>
+    <p class="hint" id="gateNote"><b>無論哪一種部署方式,名單都會用這個密碼加密之後才離開這部電腦</b>——
+      伺服器(Vercel / Google)只收到密文,讀不到任何學生姓名。因此:請用<b>八個字以上</b>的密碼;
+      <b>忘記密碼無法還原</b>(請按下方「下載完整 Excel」存檔);日後更改密碼須以新密碼重新上載。
+      留空 = 不加密、不設閘門。系統不會在任何畫面顯示密碼。
+      <br>End-to-end encrypted: the roster is encrypted in this browser before upload, so the server
+      only ever holds ciphertext. Use 8+ characters; a lost passcode cannot be recovered.</p>
+    <div style="height:8px"></div>
+    <button id="reanalyze" class="ghost sm">↻ 套用設定 Apply</button>
+
+    <h3>📋 頒獎次序 Rundown order <span class="muted" style="font-weight:400;font-size:12px">(↑↓ 可上下調動 reorder)</span></h3>
+    <div id="orderList"></div>
+
+    <h3>🎖 上台代表 Stage representatives</h3>
+    <p class="hint">① 大部分獎項:全員上台(預設)。② 大型獎項可改為「代表制」,設定上台人數及挑選規則。
+      ③ 以 📌 釘選必須上台的學生。④ 按「智能挑選」——從未上台的學生優先,屬確定性計算並非 AI;
+      其後可人手微調,改動不會被覆寫。Everyone walks by default; switch big awards to delegate mode
+      and press Smart Suggest.</p>
+    <div class="row">
+      <button id="smartgo" class="ghost sm">✨ 智能挑選 Smart Suggest</button>
+      <span id="repSummary" class="muted" style="font-size:13px"></span>
+    </div>
+    <div id="repList"></div>
+
+    <h3>💺 座位 Seats</h3>
+    <p class="hint">代表坐預留座位。自動排位按頒獎次序為每位代表編一個座位;在座位表上點選兩格即可對調。
+      Auto-assign seats reps in ceremony order; tap two cells to swap.</p>
+    <div class="row">
+      <button id="seatgo" class="ghost sm">🪑 自動排位 Auto-assign</button>
+      <button id="seatclear" class="danger sm">清除所有座位 Clear</button>
+      <span id="seatSummary" class="muted" style="font-size:13px"></span>
+    </div>
+    <div id="seatMap"></div>
+
+    <h3>📷 拍照安排 Photo plan</h3>
+    <p class="hint">每個獎項選擇:大合照 / 按組別 / 按級 / 自訂分批。
+      Per award: one group photo / by subcategory / by form / custom batches.</p>
+    <div id="photoList"></div>
+
+    <h3>🔎 核對 Review</h3>
+    <div id="reviewBox"></div>
+  </div>
+
+  <!-- ================= STEP 4 ================= -->
+  <div id="modeCard" class="card hidden">
+    <h2><span class="stepno">4</span>選擇運行方式 Choose how to run it</h2>
+    <div class="cols">
+      <div class="modecard" data-mode="local">
+        <b>💻 單機版 Single device</b>
+        <div class="tagline">一部裝置、一個檔案、永久離線可用、無需任何帳戶。
+          One phone/laptop · a single file · works offline forever · no accounts.</div>
+      </div>
+      <div class="modecard" data-mode="gas">
+        <b>🟢 Google Apps Script <span class="badge on">推薦 RECOMMENDED</span></b>
+        <div class="tagline">免費 Google 寄存、多裝置即時同步、約 10 分鐘完成、無需命令列。
+          Free Google hosting · live multi-device sync · ~10 min.</div>
+      </div>
+      <div class="modecard" data-mode="vercel">
+        <b>⚡ Vercel + Upstash 進階</b>
+        <div class="tagline">同步最快(約 2.5 秒)、多屆活動管理、適合技術用戶。
+          Fastest sync · multi-event admin · for technical users.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= STEP 5 ================= -->
+  <div id="shipCard" class="card hidden">
+    <h2><span class="stepno">5</span>出貨 Ship it</h2>
+
+    <div id="ship_local" class="hidden">
+      <p class="hint">產生一個內嵌活動資料的 HTML 檔案;複製至典禮裝置直接開啟,毋須上網。
+        Builds a single self-contained HTML file — copy it to the ceremony device and double-click.</p>
+      <button id="buildlocal">⬇ 產生單機版 Build my console</button>
+      <p id="localMsg" class="qa hidden"></p>
+    </div>
+
+    <div id="ship_gas" class="hidden">
+      <ol class="steps">
+        <li><a class="link" href="https://script.google.com" target="_blank">script.google.com</a> → <b>新增專案 New project</b></li>
+        <li><button class="ghost sm" id="copyGas">📋 複製 Code.gs</button> → 貼上取代 <code>Code.gs</code> 全文 →
+          修改 <code>ADMIN_CODE</code> 一行設定你的管理密碼 change the ADMIN_CODE line</li>
+        <li><button class="ghost sm" id="copyConsole">📋 複製 console.html</button> → 按 <b>+</b> → HTML →
+          命名為 <b>Console</b> → 貼上 name it Console and paste</li>
+        <li><b>部署 → 新增部署作業 → 網頁應用程式</b> · 執行身分<b>我</b> · 存取權<b>所有人</b> → 複製網址
+          Deploy → New deployment → Web app</li>
+        <li>將網頁應用程式網址貼於此 Paste the Web app URL:</li>
+      </ol>
+      <div class="row">
+        <input id="gasurl" placeholder="https://script.google.com/macros/s/…/exec" style="max-width:480px">
+        <button id="gasping" class="ghost sm">測試連線 Test connection</button>
+      </div>
+      <div style="height:8px"></div>
+      <div class="row">
+        <input id="gascode" type="password" placeholder="管理密碼 Admin code" style="max-width:200px">
+        <button id="gasupload">⬆ 上載活動 Upload event</button>
+      </div>
+      <p id="gasMsg" class="qa hidden"></p>
+      <p class="hint" id="gasShare" style="display:none"></p>
+      <p class="hint">完整步驟 Full steps: <a class="link" href="gas/README.md" target="_blank">gas/README ↗</a></p>
+    </div>
+
+    <div id="ship_vercel" class="hidden">
+      <ol class="steps">
+        <li>在 GitHub Fork 本倉庫 → 於 <a class="link" href="https://vercel.com/new" target="_blank">Vercel</a>
+          匯入(framework 選 Other、無 build)Fork this repo and import it in Vercel</li>
+        <li>Vercel 控制台 → <b>Storage → Marketplace → Upstash Redis</b> → 連接本專案 → 重新部署</li>
+        <li>可選:專案 → Settings → Environment Variables → 加入 <code>ADMIN_TOKEN</code>(你的管理密碼)</li>
+        <li>開啟<b>你自己部署的本頁</b>,在該處上載活動 ↓ Open your deployment's own copy of this page</li>
+      </ol>
+      <div class="row">
+        <label style="margin:0;display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink)">
+          <input id="setActive" type="checkbox" checked style="width:auto"> 設為現行活動 Set active</label>
+        <input id="vcode" type="password" placeholder="管理密碼(如有)Admin code" style="max-width:200px">
+        <button id="inject">⬆ 上載到本站 Inject into this deployment</button>
+      </div>
+      <p id="injectMsg" class="qa hidden"></p>
+    </div>
+
+    <div class="row" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
+      <button id="exportwb" class="ghost">💾 下載完整 Excel Download full workbook</button>
+      <span class="muted" style="font-size:13px">此處的一切設定——拍照、代表、座位——寫入一個 xlsx;
+        明年更新名單再上載即可。Everything you set up here is saved into one xlsx for next year.</span>
+    </div>
+  </div>
+
+  <!-- ================= MANAGE ================= -->
+  <div class="card">
+    <h2>🗂 活動管理 Manage events</h2>
+    <p class="hint">檢視、切換、刪除後台的活動,以及<b>隨時更改入場密碼</b>(毋須重新上載名單)。
+      單機檔案的密碼即是加密金鑰,不能就地更改——請重新產生一個檔案。
+      List / switch / delete events and change the gate passcode here.</p>
+    <div class="row">
+      <select id="mg_backend" style="max-width:260px">
+        <option value="">本站 This site (/api)</option>
+        <option value="gas">Google Apps Script 網址</option>
+      </select>
+      <input id="mg_url" class="hidden" placeholder="https://script.google.com/…/exec" style="max-width:420px">
+      <button id="mg_load" class="ghost sm">讀取 Load</button>
+    </div>
+    <div id="eventsBody" style="margin-top:10px"><p class="muted">—</p></div>
+  </div>
+
+  <footer style="margin:26px 0 0;padding-top:16px;border-top:1px solid var(--line);
+    display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mut)">
+    <a class="link" href="https://github.com/MrLamAi/prize-giving-console" target="_blank" rel="noopener"
+       style="display:inline-flex;align-items:center;gap:6px">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      開源程式碼 Source code</a>
+    <span>·</span>
+    <a class="link" href="mailto:lamhw@twphcymc.edu.hk?subject=Prize-Giving%20Console">✉ 聯絡我們 Contact · lamhw@twphcymc.edu.hk</a>
+    <span class="sp" style="flex:1"></span>
+    <span>MIT © 2026 MrLamAi</span>
+  </footer>
+
+</div>
+
+<div id="toast"></div>
+
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="tools/derive.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600);}
+const idOf=r=>r.sid?('sid:'+r.sid):('cn:'+String(r.cls).toUpperCase()+'|'+String(r.no));
+const formOf=c=>{const m=String(c||'').match(/^\d+/);return m?m[0]:String(c||'').charAt(0);};
+
+/* =====================================================================
+   WORK — the canonical editable model. Every input method feeds it; every
+   UI edit mutates it; refresh() serialises it to v2 sheets and re-runs
+   PGDerive so QA + preview + deploy all share one truth.
+===================================================================== */
+let WORK=null, LAST=null, MODE=null, SEATSEL=null;
+function newWork(){return {config:{SCHEMA_VERSION:2},awards:[],roster:[],photos:[],sources:[]};}
+
+function toSheets(){
+  const W=WORK;
+  const cfg=[['Key','Value']];
+  Object.keys(W.config).forEach(k=>cfg.push([k,W.config[k]]));
+  const aw=[['AwardID','Name','Group','GroupTitle','Presenter','Teachers','PhotoStrategy','ClassesPerPhoto','Reps']];
+  W.awards.forEach(a=>aw.push([a.id,a.name,a.group||'',a.groupTitle||'',a.presenter||'',a.teachers||'',a.strategy||'',a.cpp||'',a.reps||'']));
+  // Rep column is only written when some award delegates (or manual edits exist)
+  const explicit=W.awards.some(a=>a.reps&&a.reps!=='personal')||W.roster.some(r=>r.repManual!==undefined);
+  const ro=[['Award','Class','ClassNo','Name','EnglishName','StudentID','Seat','Rep','Subcategory','Remark','Teacher','Order']];
+  W.roster.forEach(r=>ro.push([r.award,r.cls||'',r.no||'',r.name,r.eng||'',r.sid||'',r.seat==null?'':r.seat,
+    explicit?(r.rep===false?'':'Y'):'',r.sub||'',r.remark||'',r.teacher||'',r.order==null?'':r.order]));
+  const ph=[['Award','Photo','Class','ClassNo','Label']];
+  W.photos.forEach(p=>ph.push([p.award,p.photo,p.cls,p.no,p.label||'']));
+  return {Config:cfg,Awards:aw,Roster:ro,Photos:ph};
+}
+
+function overrides(){
+  return { id:$('f_id').value.trim(), school:$('f_school').value.trim(), event:$('f_event').value.trim(),
+    date:$('f_date').value.trim(), seatsPerRow:$('f_spr').value.trim(), totalRows:$('f_rows').value.trim(),
+    gateCode:$('f_gate').value.trim() };
+}
+
+/* ---------- ingest any parsed sheets into WORK (via one derive pass) ---------- */
+function ingest(sheets,label,mode){
+  // mode 'structure' keeps the existing roster; 'roster' keeps existing awards; 'all' replaces
+  let structureOnly=false;
+  if(mode==='structure'&&!(sheets.Roster&&sheets.Roster.length>1)){
+    // no roster yet: give every award a placeholder recipient so derive can
+    // validate the structure; the placeholders are discarded below
+    structureOnly=true;
+    const ids=(sheets.Awards||[]).slice(1).map(r=>r&&(r[0]!=null&&String(r[0]).trim()!==''?String(r[0]).trim():String(r[1]||''))).filter(Boolean);
+    sheets=Object.assign({},sheets,{Roster:[['Award','Class','ClassNo','Name']].concat(ids.map(id=>[id,'','','—']))});
+  }
+  const r=PGDerive.derive(sheets,overrides());
+  if(!r.data){ showQA(r.qa); $('qaCard').classList.remove('hidden'); toast('Fix the errors first 請先修正錯誤'); return false; }
+  const W = WORK && mode!=='all' ? WORK : newWork();
+  // config
+  const cm={}; (sheets.Config||[]).slice(1).forEach(row=>{if(row&&row[0]!=null)cm[String(row[0]).trim().toUpperCase().replace(/\s+/g,'_')]=row[1];});
+  ['SCHOOL','EVENT','DATE','EVENT_ID','SEATS_PER_ROW','TOTAL_ROWS','GATE_CODE'].forEach(k=>{if(cm[k]!=null&&cm[k]!=='')W.config[k]=cm[k];});
+  W.config.SCHEMA_VERSION=2;
+  // awards + roster from the derived (already resolved/validated) data
+  const newAwards=r.data.items.map(it=>{
+    const old=W.awards.find(a=>a.id===it.id);
+    return { id:it.id,name:it.name,group:it.group,groupTitle:it.groupTitle===it.group?'':it.groupTitle,
+      presenter:it.presenter,teachers:it.teachers.join(', '),
+      strategy:old?old.strategy:(it.photoStrategy==='single'?'':it.photoStrategy),cpp:old?old.cpp:(it.classesPerPhoto||''),
+      reps:old?old.reps:(it.repMode==='personal'?'personal':(it.repMode==='delegate'?String(it.repN||''):'')),
+      criteria:old?old.criteria:{dist:'none',prio:'none'},manual:old?old.manual:false };
+  });
+  const newRoster=[];
+  r.data.items.forEach(it=>it.members.forEach(m=>newRoster.push({
+    award:it.id,cls:m.isOther?'':m.cls,no:m.isOther?'':m.no,name:m.name,eng:m.eng||'',sid:m.sid||'',
+    seat:m.seat,rep:m.rep,pin:false,sub:m.sub||'',remark:m.remark||'',teacher:m.teacher||'',order:m.order })));
+  const newPhotos=[];
+  r.data.items.forEach(it=>{ if(it.photoStrategy==='batches'&&it.photoBatches)
+    it.photoBatches.forEach((g,i)=>g.forEach(m=>newPhotos.push({award:it.id,photo:i+1,cls:m.cls,no:m.no,label:(it.photoLabels&&it.photoLabels[i])||''}))); });
+  if(mode==='structure'){
+    // structure only touches award definitions; the roster (if any) is kept
+    newAwards.forEach(na=>{const i=W.awards.findIndex(a=>a.id===na.id); if(i>=0)W.awards[i]=Object.assign(W.awards[i],{name:na.name,group:na.group,groupTitle:na.groupTitle,presenter:na.presenter,teachers:na.teachers}); else W.awards.push(na);});
+  }else if(mode==='roster'&&W.awards.length){
+    W.roster=newRoster; W.photos=W.photos.length?W.photos:newPhotos;
+    newAwards.forEach(na=>{ if(!W.awards.find(a=>a.id===na.id)) W.awards.push(na); });
+  }else{
+    W.awards=newAwards; W.roster=newRoster; W.photos=newPhotos;
+  }
+  W.sources.push(label);
+  WORK=W;
+  seedForm();
+  refresh();
+  toast('Loaded 已讀取: '+label);
+  return true;
+}
+
+function seedForm(){
+  const c=WORK.config;
+  const set=(id,v)=>{ if($(id).value===''&&v!=null&&v!=='') $(id).value=v; };
+  set('f_school',c.SCHOOL); set('f_event',c.EVENT); set('f_date',c.DATE);
+  set('f_spr',c.SEATS_PER_ROW); set('f_rows',c.TOTAL_ROWS); set('f_gate',c.GATE_CODE);
+  set('f_id',c.EVENT_ID||suggestId(c.EVENT));
+}
+function suggestId(ev){ const m=String(ev||'').match(/(20)?(\d{2})\s*[-\/]\s*(20)?(\d{2})/); if(m) return m[2]+m[4]; const y=String(ev||'').match(/\d{4}/); return y?y[0]:''; }
+
+/* ---------- refresh: WORK -> sheets -> derive -> render everything ---------- */
+function refresh(){
+  if(!WORK) return;
+  renderChips(); renderPaAwards();
+  if(!WORK.roster.length){
+    // structure loaded, roster not yet — guide the user to Step 2
+    LAST=null;
+    $('qaCard').classList.remove('hidden');
+    $('stats').innerHTML=''; $('itemsWrap').innerHTML='';
+    $('qa').innerHTML='<div class="qa ok">✓ '+WORK.awards.length+' award(s) loaded 個獎項已載入 — now load the winners list in Step 2. 請於第 2 步匯入得獎名單。</div>';
+    return;
+  }
+  applyReps();
+  const sheets=toSheets();
+  const r=PGDerive.derive(sheets,overrides());
+  LAST=r;
+  showQA(r.qa);
+  $('qaCard').classList.remove('hidden');
+  if(r.data){
+    renderStats(r.qa.stats); renderItemsTable(r.data.items);
+    renderOrder(); renderReps(); renderSeats(); renderPhotos(); renderReview();
+    $('setupCard').classList.remove('hidden'); $('modeCard').classList.remove('hidden');
+    if(MODE) $('shipCard').classList.remove('hidden');
+  }
+}
+function showQA(qa){
+  let h='';
+  if(!qa.errors.length&&!qa.warnings.length) h+='<div class="qa ok">✓ All checks passed 全部檢查通過</div>';
+  qa.errors.forEach(e=>h+='<div class="qa err">✕ '+esc(e)+'</div>');
+  qa.warnings.forEach(w=>h+='<div class="qa warn">⚠ '+esc(w)+'</div>');
+  $('qa').innerHTML=h;
+}
+function renderStats(s){
+  const cell=(v,l)=>'<div class="stat"><b>'+v+'</b><span>'+l+'</span></div>';
+  $('stats').innerHTML=cell(s.nStudents,'學生 students')+cell(s.nInstances,'上台 on stage')+cell(s.nWinners,'得獎 wins')
+    +cell(s.nItems,'獎項 awards')+cell(s.nPhotos,'相片 photos')+cell(s.seatsPerRow+'×'+(s.totalRows||'?'),'座位 seats');
+}
+function renderItemsTable(items){
+  let h='<table><thead><tr><th>ID</th><th>獎項 Award</th><th></th><th>得獎 Winners</th><th>上台 On stage</th><th>相片 Photos</th><th>嘉賓 Presenter</th></tr></thead><tbody>';
+  items.forEach(it=>{
+    const badge=it.kind==='others'?'<span class="badge">📣 唱名 read-out</span>':(it.kind==='mixed'?'<span class="badge warn">⚠ 混合 mixed</span>':'<span class="badge">🎓</span>');
+    h+='<tr><td><b>'+esc(it.id)+'</b></td><td>'+esc(it.name)+'</td><td>'+badge+'</td><td>'+it.nWinners+'</td><td>'+it.nReps+'</td><td>'+(it.kind==='others'?'—':it.photoCount)+'</td><td class="muted">'+esc(it.presenter)+'</td></tr>';
+  });
+  $('itemsWrap').innerHTML=h+'</tbody></table>';
+}
+function renderChips(){
+  $('srcchips').innerHTML=WORK?WORK.sources.map(s=>'<span class="chip rep">✓ '+esc(s)+'</span>').join(''):'';
+}
+
+/* =====================================================================
+   STEP 1 inputs
+===================================================================== */
+$('copyPrompt').onclick=async()=>{
+  try{ const r=await fetch('samples/ai-workbook-prompt.txt'); if(!r.ok)throw new Error('HTTP '+r.status);
+    await navigator.clipboard.writeText(await r.text()); toast('Prompt copied — paste it into an AI chat 已複製,請貼入 AI 對話');
+  }catch(e){ window.open('samples/ai-workbook-prompt.txt','_blank'); toast('Could not copy — opened instead 無法複製,已改為開啟'); }
+};
+$('pastego').onclick=()=>{
+  $('parseErr').classList.add('hidden');
+  const txt=$('pastebox').value;
+  if(!txt.trim()){toast('Paste the AI reply first 請先貼上 AI 回覆');return;}
+  try{
+    const sheets=PGDerive.parseMd(txt);
+    if(!(sheets.Awards&&sheets.Awards.length>1)&&!(sheets.Roster&&sheets.Roster.length>1))
+      throw new Error('no "# Awards" (or "# Roster") table found — paste the WHOLE block including the # headings 搵唔到 # Awards 表,請連 # 標題成段貼上');
+    ingest(sheets,'AI 結構 structure','structure');
+  }catch(err){ $('parseErr').textContent='Could not read the pasted text 無法解析: '+err.message; $('parseErr').classList.remove('hidden'); }
+};
+
+/* =====================================================================
+   STEP 2 · A file upload
+===================================================================== */
+const drop=$('drop');
+drop.onclick=()=>$('file').click();
+['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('hot');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('hot');}));
+drop.addEventListener('drop',e=>{ if(e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]); });
+$('file').addEventListener('change',e=>{ if(e.target.files.length) handleFile(e.target.files[0]); });
+function sheetsOfWb(wb){
+  const out={};
+  wb.SheetNames.forEach(n=>out[n]=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null}));
+  return out;
+}
+function handleFile(file){
+  $('parseErr').classList.add('hidden');
+  const isText=/\.(md|txt|csv)$/i.test(file.name)&&!/\.csv$/i.test(file.name);
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      let sheets;
+      if(/\.(md|txt)$/i.test(file.name)) sheets=PGDerive.parseMd(e.target.result);
+      else{
+        const wb=XLSX.read(e.target.result,{type:'array'});
+        sheets=sheetsOfWb(wb);
+        // single-sheet file with an unrecognised name -> treat as the Roster
+        const known=Object.keys(sheets).some(n=>/config|awards|roster|recipients|photos|名單|獎項|設定/i.test(n));
+        if(!known&&wb.SheetNames.length){ sheets={Roster:sheets[wb.SheetNames[0]]}; }
+      }
+      const hasStructure=sheets.Awards&&sheets.Awards.length>1;
+      ingest(sheets,'檔案 file · '+file.name, hasStructure?'all':'roster');
+    }catch(err){ $('parseErr').textContent='Could not read this file 無法讀取: '+err.message; $('parseErr').classList.remove('hidden'); }
+  };
+  if(/\.(md|txt)$/i.test(file.name)) reader.readAsText(file); else reader.readAsArrayBuffer(file);
+}
+
+/* =====================================================================
+   STEP 2 · B per-award paste
+===================================================================== */
+const PA_COLS=['cls','no','name','eng','sub','remark','seat','ignore'];
+const PA_LABEL={cls:'Class 班別',no:'ClassNo 學號',name:'Name 姓名',eng:'EnglishName 英文名',sub:'Subcategory 組別',remark:'Remark 備註',seat:'Seat 座位',ignore:'— ignore 略過 —'};
+let PA_ROWS=null;
+function renderPaAwards(){
+  const sel=$('pa_award');
+  const cur=sel.value;
+  sel.innerHTML=WORK&&WORK.awards.length
+    ? WORK.awards.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.id)+' — '+esc(a.name)+'</option>').join('')
+    : '<option value="">— 請先於第 1 步建立獎項 add awards in Step 1 first —</option>';
+  if(cur) sel.value=cur;
+}
+$('pa_go').onclick=()=>{
+  const award=$('pa_award').value;
+  if(!award){toast('Add awards in Step 1 first 請先完成第 1 步');return;}
+  const txt=$('pa_box').value.replace(/\r/g,'');
+  const lines=txt.split('\n').map(l=>l.trim()).filter(Boolean);
+  if(!lines.length){toast('Paste some rows first 請先貼上名單');return;}
+  const split=l=>l.includes('\t')?l.split('\t'):l.split(/ {2,}|,/);
+  let rows=lines.map(l=>split(l).map(c=>c.trim()));
+  // drop a header row if the first line looks like one
+  if(/class|name|班|姓名|學號/i.test(rows[0].join(' '))&&!/^\d/.test(rows[0][1]||'')) rows=rows.slice(1);
+  const width=Math.max(...rows.map(r=>r.length));
+  // best-guess mapping: Class, ClassNo, Name, EnglishName, then extras
+  const guess=[];
+  for(let i=0;i<width;i++)guess.push(PA_COLS[Math.min(i,PA_COLS.length-2)]||'ignore');
+  PA_ROWS={award,rows,map:guess};
+  let h='<table style="margin-top:8px"><thead><tr>';
+  for(let i=0;i<width;i++)h+='<th><select data-pacol="'+i+'">'+PA_COLS.map(c=>'<option value="'+c+'" '+(guess[i]===c?'selected':'')+'>'+PA_LABEL[c]+'</option>').join('')+'</select></th>';
+  h+='</tr></thead><tbody>';
+  rows.slice(0,6).forEach(r=>{h+='<tr>';for(let i=0;i<width;i++)h+='<td>'+esc(r[i]||'')+'</td>';h+='</tr>';});
+  h+='</tbody></table>'+(rows.length>6?'<p class="muted">…'+(rows.length-6)+' more rows</p>':'');
+  h+='<div class="row" style="margin-top:8px"><button id="pa_confirm">✓ Add '+rows.length+' winners to “'+esc(award)+'” 加入</button></div>';
+  $('pa_preview').innerHTML=h;
+  $('pa_preview').querySelectorAll('[data-pacol]').forEach(s=>s.onchange=()=>{PA_ROWS.map[+s.dataset.pacol]=s.value;});
+  $('pa_confirm').onclick=()=>{
+    const {award,rows,map}=PA_ROWS;
+    let added=0;
+    rows.forEach(r=>{
+      const rec={award,cls:'',no:'',name:'',eng:'',sid:'',seat:null,rep:true,pin:false,sub:'',remark:'',teacher:'',order:null};
+      map.forEach((c,i)=>{ if(c!=='ignore'&&r[i]!=null&&String(r[i]).trim()!==''){ if(c==='seat')rec.seat=parseInt(r[i],10)||null; else rec[c]=String(r[i]).trim(); }});
+      if(rec.name){WORK.roster.push(rec);added++;}
+    });
+    $('pa_preview').innerHTML=''; $('pa_box').value='';
+    WORK.sources.push('貼上 paste · '+award+' ×'+added);
+    refresh(); toast('Added 已加入 '+added+' rows');
+  };
+};
+
+/* =====================================================================
+   STEP 2 · C reply slips (multi-file)
+===================================================================== */
+const slipdrop=$('slipdrop');
+slipdrop.onclick=()=>$('slipfile').click();
+['dragover','dragenter'].forEach(ev=>slipdrop.addEventListener(ev,e=>{e.preventDefault();slipdrop.classList.add('hot');}));
+['dragleave','drop'].forEach(ev=>slipdrop.addEventListener(ev,e=>{e.preventDefault();slipdrop.classList.remove('hot');}));
+slipdrop.addEventListener('drop',e=>{ if(e.dataTransfer.files.length) handleSlips([...e.dataTransfer.files]); });
+$('slipfile').addEventListener('change',e=>{ if(e.target.files.length) handleSlips([...e.target.files]); });
+
+function parseSlip(wb,fname){
+  // Port of the school's Reply_Slip_convert.py: find "Name of the Prize:" /
+  // "Teacher-in-charge:" metadata + the Class/Class No./Name header, then the rows.
+  const out=[]; // {prize,teacher,rows:[{cls,no,name,eng,remark}],warnings:[]}
+  wb.SheetNames.forEach(sn=>{
+    const raw=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});
+    if(!raw.length) return;
+    let prize='',teacher='',hdrIdx=-1,hdr=null;
+    for(let i=0;i<raw.length;i++){
+      const row=(raw[i]||[]).map(c=>c==null?'':String(c));
+      const joined=row.join(' ');
+      if(/name of the prize/i.test(joined)&&!prize){
+        for(let j=0;j<row.length;j++){ if(/name of the prize/i.test(row[j])){
+          const after=row[j].split(/name of the prize\s*[:：]/i)[1];
+          if(after&&after.trim())prize=after.trim();
+          else{ for(let k=j+1;k<row.length;k++){ if(row[k].trim()){prize=row[k].trim();break;} } }
+          break; } }
+      }
+      if(/teacher[- ]in[- ]charge/i.test(joined)&&!teacher){
+        for(let j=0;j<row.length;j++){ if(/teacher[- ]in[- ]charge/i.test(row[j])){
+          const after=row[j].split(/[:：]/).slice(1).join(':');
+          if(after&&after.trim())teacher=after.trim();
+          else{ for(let k=j+1;k<row.length;k++){ if(row[k].trim()){teacher=row[k].trim();break;} } }
+          break; } }
+      }
+      if(/class/i.test(joined)&&/class\s*no/i.test(joined)&&/name/i.test(joined)){ hdrIdx=i; hdr=row; break; }
+    }
+    if(hdrIdx<0) return;
+    const col={cls:-1,no:-1,name:-1,eng:-1,remark:-1};
+    hdr.forEach((h,i)=>{ const l=h.toLowerCase();
+      if(/class/.test(l)&&!/no/.test(l)&&col.cls<0)col.cls=i;
+      else if(/class\s*no/.test(l)&&col.no<0)col.no=i;
+      else if(/english/.test(l)&&col.eng<0)col.eng=i;
+      else if(/name/.test(l)&&col.name<0){col.name=i; if(col.eng<0&&hdr[i+1]!==undefined&&!String(hdr[i+1]).trim())col.eng=i+1;}
+      else if(/remark/.test(l)&&col.remark<0)col.remark=i; });
+    const rows=[],warnings=[];
+    for(let i=hdrIdx+1;i<raw.length;i++){
+      const row=(raw[i]||[]);
+      const g=ci=>ci>=0&&row[ci]!=null?String(row[ci]).trim():'';
+      let cls=g(col.cls),no=g(col.no),name=g(col.name);
+      if(/example/i.test(String(row[0]||''))||/example/i.test(cls))continue;
+      if(/^class[:：]?$/i.test(cls))continue;
+      if(no&&/^\d+\.0$/.test(no))no=String(parseInt(no,10));
+      if(!cls&&!no&&!name)continue;
+      if(cls&&!/^[1-6][A-Ea-e]$/.test(cls))warnings.push('odd class "'+cls+'" for "'+name+'"');
+      rows.push({cls:cls.toUpperCase(),no,name,eng:g(col.eng),remark:g(col.remark)});
+    }
+    if(rows.length)out.push({prize:prize||('('+fname+')'),teacher,rows,warnings,file:fname,tab:sn});
+  });
+  return out;
+}
+let SLIPS=[];
+async function handleSlips(files){
+  SLIPS=[];
+  const bad=[];
+  for(const f of files){
+    if(/^~\$/.test(f.name))continue;
+    try{
+      const buf=await f.arrayBuffer();
+      const parsed=parseSlip(XLSX.read(buf,{type:'array'}),f.name);
+      if(parsed.length)SLIPS.push(...parsed); else bad.push(f.name+' (no award table found)');
+    }catch(e){bad.push(f.name+' ('+e.message+')');}
+  }
+  renderSlipMap(bad);
+}
+function matchAward(prize){
+  if(!WORK)return null;
+  const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9一-鿿]+/g,'');
+  const p=norm(prize);
+  let hit=WORK.awards.find(a=>norm(a.name)===p||norm(a.id)===p);
+  if(hit)return hit;
+  const subs=WORK.awards.filter(a=>{const n=norm(a.name);return (p.length>=2&&n.includes(p))||(n.length>=4&&p.includes(n));});
+  return subs.length===1?subs[0]:null;
+}
+function renderSlipMap(bad){
+  if(!SLIPS.length&&!bad.length){$('slipMap').innerHTML='';return;}
+  let h='';
+  if(bad&&bad.length)h+='<div class="qa err">✕ Could not read 無法讀取: '+esc(bad.join(' · '))+'</div>';
+  h+='<table style="margin-top:8px"><thead><tr><th>Reply slip 回條</th><th>Winners 人數</th><th>→ Award 對應獎項</th></tr></thead><tbody>';
+  SLIPS.forEach((s,i)=>{
+    const m=matchAward(s.prize);
+    const opts=(WORK?WORK.awards:[]).map(a=>'<option value="'+esc(a.id)+'" '+(m&&m.id===a.id?'selected':'')+'>'+esc(a.id)+' — '+esc(a.name)+'</option>').join('');
+    h+='<tr><td><b>'+esc(s.prize)+'</b><div class="muted">'+esc(s.file)+(s.teacher?' · '+esc(s.teacher):'')+'</div>'
+      +(s.warnings.length?'<div class="qa warn" style="margin:4px 0 0">⚠ '+esc(s.warnings.join('; '))+'</div>':'')+'</td>'
+      +'<td>'+s.rows.length+'</td>'
+      +'<td><select data-slip="'+i+'"><option value="__new__" '+(m?'':'selected')+'>➕ New award 新增獎項: “'+esc(s.prize)+'”</option>'+opts+'</select></td></tr>';
+  });
+  h+='</tbody></table><div class="row" style="margin-top:8px"><button id="slipConfirm">✓ Add all slips 全部加入</button></div>';
+  $('slipMap').innerHTML=h;
+  $('slipConfirm').onclick=()=>{
+    if(!WORK)WORK=newWork();
+    let added=0;
+    SLIPS.forEach((s,i)=>{
+      const sel=$('slipMap').querySelector('[data-slip="'+i+'"]');
+      let awardId=sel.value;
+      if(awardId==='__new__'){
+        awardId=String(WORK.awards.length+1);
+        while(WORK.awards.find(a=>a.id===awardId))awardId='A'+awardId;
+        WORK.awards.push({id:awardId,name:s.prize,group:awardId,groupTitle:'',presenter:'',teachers:s.teacher||'',strategy:'',cpp:'',reps:'',criteria:{dist:'none',prio:'none'},manual:false});
+      }
+      s.rows.forEach(r=>{ WORK.roster.push({award:awardId,cls:r.cls,no:r.no,name:r.name,eng:r.eng,sid:'',seat:null,rep:true,pin:false,sub:r.remark||'',remark:'',teacher:s.teacher||'',order:null}); added++; });
+    });
+    WORK.sources.push('回條 slips ×'+SLIPS.length);
+    SLIPS=[]; $('slipMap').innerHTML='';
+    seedForm(); refresh(); toast('Added 已加入 '+added+' winners');
+  };
+}
+
+/* =====================================================================
+   STEP 3 · rundown order
+===================================================================== */
+function renderOrder(){
+  let h='<table><tbody>';
+  WORK.awards.forEach((a,i)=>{
+    const n=WORK.roster.filter(r=>r.award===a.id).length;
+    h+='<tr><td style="width:60px"><button class="ghost sm" data-up="'+i+'" '+(i===0?'disabled':'')+'>↑</button> <button class="ghost sm" data-dn="'+i+'" '+(i===WORK.awards.length-1?'disabled':'')+'>↓</button></td>'
+      +'<td><b>'+esc(a.id)+'</b> · '+esc(a.name)+'</td><td class="muted">'+n+' ppl</td></tr>';
+  });
+  $('orderList').innerHTML=h+'</tbody></table>';
+  $('orderList').querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const i=+b.dataset.up;[WORK.awards[i-1],WORK.awards[i]]=[WORK.awards[i],WORK.awards[i-1]];clearOrders();refresh();});
+  $('orderList').querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{const i=+b.dataset.dn;[WORK.awards[i+1],WORK.awards[i]]=[WORK.awards[i],WORK.awards[i+1]];clearOrders();refresh();});
+}
+function clearOrders(){WORK.roster.forEach(r=>r.order=null);} // auto-number from the new rundown
+
+/* =====================================================================
+   STEP 3 · representatives (4-step: all-walk / personal / pins / smart)
+===================================================================== */
+function applyReps(){
+  // recompute rep flags from award modes + pins; deterministic, zero LLM
+  const tally={};
+  const addT=k=>{tally[k]=(tally[k]||0)+1;};
+  // pass 1: all-walk + personal awards + pins lock in
+  WORK.awards.forEach(a=>{
+    const rows=WORK.roster.filter(r=>r.award===a.id);
+    const delegate=a.reps&&a.reps!=='personal'&&parseInt(a.reps,10)>0;
+    if(!delegate){ rows.forEach(r=>{r.rep=true; if(r.cls&&r.no)addT(idOf(r));}); }
+    else rows.forEach(r=>{ if(r.pin||!r.cls){r.rep=true; if(r.cls&&r.no)addT(idOf(r));} });
+  });
+  // pass 2: delegated awards in rundown order
+  WORK.awards.forEach(a=>{
+    const N=parseInt(a.reps,10);
+    if(!(a.reps&&a.reps!=='personal'&&N>0))return;
+    if(a.manual){ WORK.roster.filter(r=>r.award===a.id&&r.rep&&r.cls&&r.no&&!r.pin).forEach(r=>addT(idOf(r))); return; }
+    const rows=WORK.roster.filter(r=>r.award===a.id&&r.cls&&r.no);
+    const pinned=rows.filter(r=>r.pin);
+    const cand=rows.filter(r=>!r.pin);
+    cand.forEach(r=>{r.rep=false;r.why='';});
+    const crit=a.criteria||{dist:'none',prio:'none'};
+    const rank=(x,y)=>{
+      const tx=tally[idOf(x)]||0,ty=tally[idOf(y)]||0;
+      if(tx!==ty)return tx-ty;                                  // fewest stage appearances first
+      if(crit.prio==='senior'){const d=(+formOf(y.cls)||0)-(+formOf(x.cls)||0);if(d)return d;}
+      if(crit.prio==='junior'){const d=(+formOf(x.cls)||0)-(+formOf(y.cls)||0);if(d)return d;}
+      return (x.cls+x.no).localeCompare(y.cls+y.no);
+    };
+    let picked=[];
+    if(crit.dist==='form'||crit.dist==='class'){
+      const groups={};
+      cand.forEach(r=>{const g=crit.dist==='form'?formOf(r.cls):r.cls;(groups[g]=groups[g]||[]).push(r);});
+      Object.keys(groups).sort().forEach(g=>{ groups[g].sort(rank); if(groups[g].length)picked.push(groups[g][0]);
+        groups[g].slice(1).forEach(r=>r.why=crit.dist==='form'?'同級已有代表':'同班已有代表'); });
+    }else{
+      cand.sort(rank);
+      picked=cand.slice(0,Math.max(0,N-pinned.length));
+      cand.slice(picked.length).forEach(r=>r.why=(tally[idOf(r)]||0)>0?'已代表其他獎上台':'名額已滿');
+    }
+    picked.forEach(r=>{r.rep=true;addT(idOf(r));});
+  });
+}
+function renderReps(){
+  const totalWin=WORK.roster.length, totalRep=WORK.roster.filter(r=>r.rep).length;
+  $('repSummary').textContent=totalWin+' 位得獎 → '+totalRep+' 位上台 (winners → on stage)';
+  let h='';
+  WORK.awards.forEach((a,ai)=>{
+    const rows=WORK.roster.filter(r=>r.award===a.id);
+    if(!rows.length)return;
+    const others=rows.filter(r=>!r.cls);
+    const isReadout=others.length===rows.length;
+    const reps=rows.filter(r=>r.rep).length;
+    const N=parseInt(a.reps,10);
+    const mode=a.reps==='personal'?'personal':(a.reps&&N>0?'delegate':'all');
+    h+='<div class="awardbox"><div class="row"><span class="ttl">'+esc(a.id)+' · '+esc(a.name)+'</span>'
+      +(isReadout?'<span class="badge">📣 唱名 read-out</span>':'')
+      +'<span class="muted" style="font-size:12.5px">'+rows.length+' → '+reps+' 上台</span>'
+      +(a.manual?'<span class="badge warn">手動 manual</span>':'')+'</div>';
+    if(!isReadout){
+      h+='<div class="row" style="margin-top:6px;font-size:13px">'
+        +'<select data-repmode="'+ai+'" style="max-width:180px">'
+        +'<option value="" '+(mode==='all'?'selected':'')+'>全體上台 all walk</option>'
+        +'<option value="personal" '+(mode==='personal'?'selected':'')+'>必須本人 personal</option>'
+        +'<option value="N" '+(mode==='delegate'?'selected':'')+'>代表制 delegate…</option></select>';
+      if(mode==='delegate'){
+        h+='<input type="number" min="1" value="'+N+'" data-repn="'+ai+'" style="width:70px">'
+          +'<select data-repdist="'+ai+'" style="max-width:150px"><option value="none" '+(a.criteria.dist==='none'?'selected':'')+'>唔限 no rule</option><option value="form" '+(a.criteria.dist==='form'?'selected':'')+'>每級1人 1/form</option><option value="class" '+(a.criteria.dist==='class'?'selected':'')+'>每班1人 1/class</option></select>'
+          +'<select data-repprio="'+ai+'" style="max-width:150px"><option value="none" '+(a.criteria.prio==='none'?'selected':'')+'>唔限 no priority</option><option value="senior" '+(a.criteria.prio==='senior'?'selected':'')+'>高中優先 senior</option><option value="junior" '+(a.criteria.prio==='junior'?'selected':'')+'>低年級優先 junior</option></select>'
+          +'<button class="ghost sm" data-repexp="'+ai+'">'+(a._open?'▴ hide':'▾ members 名單')+'</button>';
+      }
+      h+='</div>';
+      if(mode==='delegate'&&a._open){
+        rows.filter(r=>r.cls).forEach(r=>{
+          const ri=WORK.roster.indexOf(r);
+          h+='<div class="memrow"><input type="checkbox" data-reptick="'+ri+'" '+(r.rep?'checked':'')+' style="width:auto">'
+            +'<button class="ghost sm" data-reppin="'+ri+'" title="pin 必須由此人上台" style="padding:2px 7px">'+(r.pin?'📌':'📍')+'</button>'
+            +'<span>'+esc(r.cls)+' '+esc(r.no)+' '+esc(r.name)+'</span>'
+            +(r.rep?'<span class="chip rep">上台</span>':'<span class="why">'+esc(r.why||'')+'</span>')+'</div>';
+        });
+      }
+    }
+    h+='</div>';
+  });
+  $('repList').innerHTML=h;
+  $('repList').querySelectorAll('[data-repmode]').forEach(s=>s.onchange=()=>{const a=WORK.awards[+s.dataset.repmode];a.reps=s.value==='N'?'3':s.value;a.manual=false;refresh();});
+  $('repList').querySelectorAll('[data-repn]').forEach(s=>s.onchange=()=>{const a=WORK.awards[+s.dataset.repn];a.reps=String(Math.max(1,parseInt(s.value,10)||1));a.manual=false;refresh();});
+  $('repList').querySelectorAll('[data-repdist]').forEach(s=>s.onchange=()=>{const a=WORK.awards[+s.dataset.repdist];a.criteria.dist=s.value;a.manual=false;refresh();});
+  $('repList').querySelectorAll('[data-repprio]').forEach(s=>s.onchange=()=>{const a=WORK.awards[+s.dataset.repprio];a.criteria.prio=s.value;a.manual=false;refresh();});
+  $('repList').querySelectorAll('[data-repexp]').forEach(b=>b.onclick=()=>{const a=WORK.awards[+b.dataset.repexp];a._open=!a._open;renderReps();});
+  $('repList').querySelectorAll('[data-reptick]').forEach(c=>c.onchange=()=>{const r=WORK.roster[+c.dataset.reptick];r.rep=c.checked;r.why='';const a=WORK.awards.find(x=>x.id===r.award);a.manual=true;refresh();});
+  $('repList').querySelectorAll('[data-reppin]').forEach(b=>b.onclick=()=>{const r=WORK.roster[+b.dataset.reppin];r.pin=!r.pin;if(r.pin)r.rep=true;refresh();});
+}
+$('smartgo').onclick=()=>{ WORK.awards.forEach(a=>a.manual=false); refresh(); toast('Smart Suggest applied 已套用智能挑選 — 可人手微調'); };
+
+/* =====================================================================
+   STEP 3 · seats
+===================================================================== */
+$('seatgo').onclick=()=>{
+  const taken=new Set();
+  WORK.roster.forEach(r=>{if(r.seat!=null&&r.seat!=='')taken.add(+r.seat);});
+  const seatOf={}; // identity -> seat (existing)
+  WORK.roster.forEach(r=>{if(r.cls&&r.seat!=null&&r.seat!=='')seatOf[idOf(r)]=+r.seat;});
+  let next=1; const nextFree=()=>{while(taken.has(next))next++;taken.add(next);return next;};
+  // ceremony order: awards in rundown order, members in row order
+  WORK.awards.forEach(a=>{
+    WORK.roster.filter(r=>r.award===a.id&&r.cls&&r.rep).forEach(r=>{
+      const k=idOf(r);
+      if(seatOf[k]==null)seatOf[k]=nextFree();
+    });
+  });
+  WORK.roster.forEach(r=>{if(r.cls&&seatOf[idOf(r)]!=null)r.seat=seatOf[idOf(r)];});
+  refresh(); toast('Seats assigned 已自動排位');
+};
+$('seatclear').onclick=()=>{ if(confirm('Clear every seat? 清除所有座位?')){WORK.roster.forEach(r=>r.seat=null);refresh();} };
+function renderSeats(){
+  const d=LAST&&LAST.data; if(!d){$('seatMap').innerHTML='';return;}
+  const per=d.meta.seatsPerRow, nRows=Math.max(d.meta.totalRows,Math.ceil(Math.max(0,...d.students.map(s=>s.seat||0))/per))||0;
+  const reps=new Set(); WORK.roster.forEach(r=>{if(r.cls&&r.rep)reps.add(idOf(r));});
+  const noSeat=[...reps].filter(k=>!WORK.roster.some(r=>r.cls&&idOf(r)===k&&r.seat!=null&&r.seat!==''));
+  $('seatSummary').textContent=reps.size+' 位代表 · '+noSeat.length+' 位未有座位 (reps · without seat)';
+  if(!nRows){$('seatMap').innerHTML='<p class="muted">未有座位——可按自動排位。No seats yet — press auto-assign.</p>';return;}
+  const bySeat={}; d.students.forEach(s=>{if(s.seat)bySeat[s.seat]=s;});
+  let h='<div class="seatgrid"><div class="muted" style="font-size:11px;letter-spacing:2px;text-align:center">▲ STAGE 舞台</div>';
+  for(let r=1;r<=nRows;r++){
+    h+='<div class="seatrow"><div class="seatlab">R'+r+'</div>';
+    for(let p=1;p<=per;p++){
+      const seat=(r-1)*per+p, stu=bySeat[seat];
+      h+='<div class="seatcell '+(stu?'on':'empty')+(SEATSEL===seat?' sel':'')+'" data-seat="'+seat+'" title="'+(stu?esc(stu.cls)+' '+esc(stu.no)+' '+esc(stu.name):'empty')+'">'+(stu?seat:'·')+'</div>';
+    }
+    h+='</div>';
+  }
+  $('seatMap').innerHTML=h+'</div>';
+  $('seatMap').querySelectorAll('[data-seat]').forEach(c=>c.onclick=()=>{
+    const seat=+c.dataset.seat;
+    if(SEATSEL==null){SEATSEL=seat;renderSeats();return;}
+    if(SEATSEL===seat){SEATSEL=null;renderSeats();return;}
+    // swap/move: every roster row of the two identities updates
+    const a=SEATSEL,b=seat;
+    const idAt=s=>{const st=bySeat[s];return st?('cn:'+String(st.cls).toUpperCase()+'|'+String(st.no)):null;};
+    const ia=idAt(a),ib=idAt(b);
+    WORK.roster.forEach(r=>{ if(!r.cls)return; const k=idOf(r);
+      if(ia&&k===ia)r.seat=b; else if(ib&&k===ib)r.seat=a; });
+    SEATSEL=null; refresh();
+  });
+}
+
+/* =====================================================================
+   STEP 3 · photo plan
+===================================================================== */
+function renderPhotos(){
+  const d=LAST&&LAST.data; if(!d){$('photoList').innerHTML='';return;}
+  let h='';
+  d.items.forEach(it=>{
+    if(it.kind==='others')return;
+    const a=WORK.awards.find(x=>x.id===it.id); if(!a)return;
+    const strat=a.strategy||'single';
+    h+='<div class="awardbox"><div class="row"><span class="ttl">'+esc(it.id)+' · '+esc(it.name)+'</span>'
+      +'<span class="muted" style="font-size:12.5px">'+it.nReps+' on stage → '+(it.photoCount||1)+' 📷</span></div>'
+      +'<div class="row" style="margin-top:6px">'
+      +'<select data-strat="'+esc(it.id)+'" style="max-width:220px">'
+      +'<option value="" '+(strat===''||strat==='single'?'selected':'')+'>一張大合照 one group photo</option>'
+      +'<option value="by-sub" '+(strat==='by-sub'?'selected':'')+'>按組別 by subcategory</option>'
+      +'<option value="by-form" '+(strat==='by-form'?'selected':'')+'>按級 by form…</option>'
+      +'<option value="batches" '+(strat==='batches'?'selected':'')+'>自訂分批 custom</option></select>';
+    if(strat==='by-form')h+='<label style="margin:0;display:flex;align-items:center;gap:5px;font-size:13px">每 <input type="number" min="1" value="'+(a.cpp||2)+'" data-cpp="'+esc(it.id)+'" style="width:60px"> 班一張相 classes/photo</label>';
+    h+='</div>';
+    // live preview
+    const groups=it.photoBatches?it.photoBatches.map((g,i)=>({label:(it.photoLabels&&it.photoLabels[i])||('相 Photo '+(i+1)),members:g}))
+      :it.formGroups?[].concat(...it.formGroups.map(f=>f.photos.map(p=>({label:f.form+' ('+p.classes.join('+')+')',members:p.members}))))
+      :[{label:'相 Photo 1',members:it.members.filter(m=>m.rep&&!m.isOther)}];
+    if(strat==='batches'){
+      groups.forEach((g,gi)=>{
+        h+='<div class="batch"><div class="row"><input data-plabel="'+esc(it.id)+'|'+gi+'" value="'+esc(g.label)+'" style="max-width:220px;font-size:12.5px;padding:4px 8px">'
+          +'<span class="muted" style="font-size:12px">'+g.members.length+' ppl</span>'
+          +(groups.length>1?'<button class="ghost sm" data-pdel="'+esc(it.id)+'|'+gi+'">✕</button>':'')+'</div>';
+        g.members.forEach(m=>{
+          h+='<div class="memrow"><span>'+esc(m.cls)+' '+esc(m.no)+' '+esc(m.name)+'</span>'
+            +'<select data-pmove="'+esc(it.id)+'|'+esc(m.cls)+'|'+esc(m.no)+'" style="width:auto;font-size:12px;padding:2px 6px">'
+            +groups.map((_,x)=>'<option value="'+x+'" '+(x===gi?'selected':'')+'>相 '+(x+1)+'</option>').join('')
+            +'</select></div>';
+        });
+        h+='</div>';
+      });
+      h+='<button class="ghost sm" data-padd="'+esc(it.id)+'">➕ Add photo 加一張相</button>';
+    }else{
+      h+='<div style="margin-top:6px">'+groups.map(g=>'<span class="chip">📷 '+esc(g.label)+' · '+g.members.length+'人</span>').join('')+'</div>';
+    }
+    h+='</div>';
+  });
+  $('photoList').innerHTML=h;
+  const groupsOf=id=>{ const it=LAST.data.items.find(x=>x.id===id);
+    return it.photoBatches?it.photoBatches.map((g,i)=>({label:(it.photoLabels&&it.photoLabels[i])||'',members:g}))
+      :it.formGroups?[].concat(...it.formGroups.map(f=>f.photos.map(p=>({label:f.form+' ('+p.classes.join('+')+')',members:p.members}))))
+      :[{label:'',members:it.members.filter(m=>m.rep&&!m.isOther)}]; };
+  const writeBatches=(id,groups)=>{ WORK.photos=WORK.photos.filter(p=>p.award!==id);
+    groups.forEach((g,i)=>g.members.forEach(m=>WORK.photos.push({award:id,photo:i+1,cls:m.cls,no:m.no,label:g.label||''}))); };
+  $('photoList').querySelectorAll('[data-strat]').forEach(s=>s.onchange=()=>{
+    const id=s.dataset.strat, a=WORK.awards.find(x=>x.id===id);
+    const cur=groupsOf(id);
+    a.strategy=s.value; if(s.value!=='by-form')a.cpp='';
+    if(s.value==='by-form'&&!a.cpp)a.cpp=2;
+    if(s.value==='batches')writeBatches(id,cur); else WORK.photos=WORK.photos.filter(p=>p.award!==id);
+    refresh(); });
+  $('photoList').querySelectorAll('[data-cpp]').forEach(s=>s.onchange=()=>{const a=WORK.awards.find(x=>x.id===s.dataset.cpp);a.cpp=Math.max(1,parseInt(s.value,10)||2);refresh();});
+  $('photoList').querySelectorAll('[data-plabel]').forEach(s=>s.onchange=()=>{const [id,gi]=s.dataset.plabel.split('|');
+    WORK.photos.filter(p=>p.award===id&&p.photo===+gi+1).forEach(p=>p.label=s.value); refresh(); });
+  $('photoList').querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>{const [id,gi]=b.dataset.pdel.split('|');
+    const g=groupsOf(id); g.splice(+gi,1); writeBatches(id,g); refresh(); });
+  $('photoList').querySelectorAll('[data-padd]').forEach(b=>b.onclick=()=>{const id=b.dataset.padd;
+    const g=groupsOf(id); g.push({label:'',members:[]}); const a=WORK.awards.find(x=>x.id===id); a.strategy='batches'; writeBatches(id,g);
+    // an empty batch would be dropped by derive; render locally instead
+    renderPhotos(); });
+  $('photoList').querySelectorAll('[data-pmove]').forEach(s=>s.onchange=()=>{
+    const [id,cls,no]=s.dataset.pmove.split('|'); const to=+s.value;
+    const g=groupsOf(id);
+    let moved=null;
+    g.forEach(grp=>{const i=grp.members.findIndex(m=>String(m.cls)===cls&&String(m.no)===no); if(i>=0)moved=grp.members.splice(i,1)[0];});
+    if(moved){ while(g.length<=to)g.push({label:'',members:[]}); g[to].members.push(moved); }
+    const a=WORK.awards.find(x=>x.id===id); a.strategy='batches'; writeBatches(id,g); refresh(); });
+}
+
+/* =====================================================================
+   STEP 3 · review aids
+===================================================================== */
+function renderReview(){
+  const d=LAST&&LAST.data; if(!d){$('reviewBox').innerHTML='';return;}
+  const multi=d.students.filter(s=>s.goCount>=2);
+  let h='<p class="hint" style="margin-top:0">Cross-check each award\'s headcount with its teacher-in-charge. 對照每個獎嘅人數同負責老師收到嘅名單。</p>';
+  if(multi.length){
+    h+='<b style="font-size:13px">🚶 上台兩次或以上 Walks 2+ times ('+multi.length+')</b><div style="margin:4px 0 10px">'
+      +multi.map(s=>'<span class="chip">'+esc(s.cls)+' '+esc(s.no)+' '+esc(s.name)+' ×'+s.goCount+'</span>').join('')+'</div>';
+  }
+  $('reviewBox').innerHTML=h;
+}
+
+/* =====================================================================
+   STEP 4/5 · deploy
+===================================================================== */
+document.querySelectorAll('.modecard').forEach(c=>c.onclick=()=>{
+  MODE=c.dataset.mode;
+  document.querySelectorAll('.modecard').forEach(x=>x.classList.toggle('on',x===c));
+  $('shipCard').classList.remove('hidden');
+  ['local','gas','vercel'].forEach(m=>$('ship_'+m).classList.toggle('hidden',m!==MODE));
+  $('shipCard').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+/* Build what goes to a backend.
+   With a passcode set, the roster is END-TO-END ENCRYPTED here: the server
+   receives ciphertext plus a verifier hash, never the names and never the
+   passcode itself. Without a passcode there is nothing to derive a key from,
+   so the payload goes up in the clear — the UI says so plainly. */
+async function eventPayload(){
+  const ov=overrides();
+  const data=JSON.parse(JSON.stringify(LAST.data));
+  delete data.meta.gateCode;
+  // meta stays readable so the admin list can show something useful —
+  // event name, date and counts only, never a person's name
+  const m=LAST.data.meta;
+  const meta={ id:ov.id, event:m.event||'', school:m.school||'', date:m.date||'',
+    nStudents:m.nStudents, nInstances:m.nInstances, nItems:m.nItems,
+    seatsPerRow:m.seatsPerRow, totalRows:m.totalRows, schemaVersion:m.schemaVersion,
+    savedAt:new Date().toISOString() };
+  if(!ov.gateCode) return {id:ov.id,meta,data};
+  if(!(window.crypto&&crypto.subtle)) throw new Error('此瀏覽器不支援加密 WebCrypto unavailable');
+  meta.enc=1;                                     // tells the console to expect ciphertext
+  meta.verifier=await makeVerifier(ov.gateCode);  // lets the server check the passcode
+                                                  // without ever holding it
+  return {id:ov.id,meta,enc:await encryptPayload(data,ov.gateCode)};
+}
+function readyOrToast(){
+  if(!LAST||!LAST.data){toast('Load your data first 請先匯入資料');return false;}
+  if(LAST.qa.errors.length){toast('Fix the QA errors first 請先修正錯誤');return false;}
+  if(!overrides().id){toast('Set an Event ID in Step 3 請先填活動編號');$('f_id').focus();return false;}
+  return true;
+}
+
+/* --- crypto: same scheme for the local build and for hosted uploads --- */
+const b64e=u8=>{let s='';const c=0x8000;for(let i=0;i<u8.length;i+=c)s+=String.fromCharCode.apply(null,u8.subarray(i,i+c));return btoa(s);};
+/* A verifier lets a backend reject a wrong passcode WITHOUT knowing it: it is
+   a PBKDF2 hash under a fixed, published salt prefix, so it can never be used
+   to decrypt anything (the payload uses its own random salt). */
+async function makeVerifier(pass){
+  const salt=new TextEncoder().encode('pg-gate-verifier-v1');
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},km,256);
+  return b64e(new Uint8Array(bits));
+}
+async function encryptPayload(obj,pass){
+  const salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12)), it=250000;
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt']);
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));
+  return {v:1,kdf:'PBKDF2-SHA256',it,salt:b64e(salt),iv:b64e(iv),ct:b64e(new Uint8Array(ct))};
+}
+$('buildlocal').onclick=async()=>{
+  if(!readyOrToast())return;
+  const msg=$('localMsg'); msg.className='qa'; msg.classList.remove('hidden'); msg.textContent='建置中 Building…';
+  try{
+    const r=await fetch('console.html',{cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status+' — 若以 file:// 開啟本頁,請改用線上版 use the hosted starter instead');
+    const tpl=await r.text();
+    const ov=overrides();
+    const cfg={mode:'local',eventId:ov.id,event:LAST.data.meta.event||'',school:LAST.data.meta.school||''};
+    let dataPart='null', note='';
+    if(ov.gateCode){
+      if(!(window.crypto&&crypto.subtle))throw new Error('此瀏覽器不支援加密 WebCrypto unavailable — 請用 Chrome/Edge/Firefox/Safari');
+      msg.textContent='加密中 Encrypting…';
+      const payload=JSON.parse(JSON.stringify(LAST.data));
+      delete payload.meta.gateCode;                     // never ship the code itself
+      cfg.enc=await encryptPayload(payload,ov.gateCode);
+      note=' 檔案已用密碼加密,沒有密碼無法讀取內容。The file is encrypted with the passcode.'
+        +(ov.gateCode.length<8?' ⚠ 密碼較短,建議 8 字以上。Short passcode — 8+ characters recommended.':'');
+    }else{
+      dataPart=JSON.stringify(LAST.data);
+      note=' ⚠ 未設密碼,檔案內容任何人開啟即可閱讀。No passcode set — the file is readable by anyone.';
+    }
+    const built=tpl
+      .replace(/\/\*__DATA__\*\/[\s\S]*?\/\*__DATA__\*\//,'/*__DATA__*/'+dataPart+'/*__DATA__*/')
+      .replace(/\/\*__CONFIG__\*\/[\s\S]*?\/\*__CONFIG__\*\//,'/*__CONFIG__*/'+JSON.stringify(cfg)+'/*__CONFIG__*/');
+    const blob=new Blob([built],{type:'text/html'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='PrizeGiving_'+(ov.id||'event')+'.html';a.click();
+    msg.className=ov.gateCode?'qa ok':'qa warn';
+    msg.textContent='✓ 已下載 PrizeGiving_'+(ov.id||'event')+'.html——放入典禮裝置直接開啟。'+note;
+  }catch(e){ msg.className='qa err'; msg.textContent='建置失敗 Build failed: '+e.message; }
+};
+
+/* --- GAS --- */
+async function copyFileText(path,btnLabel){
+  try{ const r=await fetch(path,{cache:'no-store'}); if(!r.ok)throw new Error('HTTP '+r.status);
+    await navigator.clipboard.writeText(await r.text()); toast(btnLabel+' copied 已複製'); }
+  catch(e){ window.open(path,'_blank'); toast('Could not copy — opened instead 無法複製,已改為開啟'); }
+}
+$('copyGas').onclick=()=>copyFileText('gas/Code.gs','Code.gs');
+$('copyConsole').onclick=()=>copyFileText('console.html','console.html');
+function gasBase(){ let u=$('gasurl').value.trim(); return u.replace(/\?.*$/,''); }
+$('gasping').onclick=async()=>{
+  const msg=$('gasMsg'); msg.className='qa'; msg.classList.remove('hidden'); msg.textContent='Testing…';
+  try{
+    if(!gasBase())throw new Error('paste the Web app URL first 請先貼上網址');
+    const r=await fetch(gasBase()+'?api=ping'); const j=await r.json();
+    if(!j.ok)throw new Error(j.error||'unexpected reply');
+    msg.className='qa ok'; msg.textContent='✓ Connected 連線成功 — '+j.nEvents+' event(s) stored.';
+    try{localStorage.setItem('pg:gasurl',gasBase());}catch(e){}
+  }catch(e){ msg.className='qa err'; msg.textContent='✕ '+e.message+' — check the URL, and that the deployment is "Anyone" 請檢查網址及部署權限'; }
+};
+$('gasupload').onclick=async()=>{
+  if(!readyOrToast())return;
+  const msg=$('gasMsg'); msg.className='qa'; msg.classList.remove('hidden'); msg.textContent='Uploading…';
+  try{
+    if(!gasBase())throw new Error('paste the Web app URL first 請先貼上網址');
+    const code=$('gascode').value; if(!code)throw new Error('enter the admin code you set in Code.gs 請輸入 ADMIN_CODE');
+    const body=Object.assign(await eventPayload(),{adminCode:code,setActive:true});
+    const r=await fetch(gasBase()+'?api=events',{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+    const j=await r.json(); if(j.error)throw new Error(j.error);
+    msg.className='qa ok'; msg.textContent='✓ Event “'+j.id+'” uploaded and set active. 已上載並設為現行活動。';
+    $('gasShare').style.display='';
+    $('gasShare').innerHTML='🔗 <b>Share this console link with your team 將此連結分享給團隊:</b> <a class="link" href="'+esc(gasBase())+'" target="_blank">'+esc(gasBase())+'</a>';
+  }catch(e){ msg.className='qa err'; msg.textContent='✕ '+e.message; }
+};
+
+/* --- Vercel (same-origin) --- */
+$('inject').onclick=async()=>{
+  if(!readyOrToast())return;
+  const msg=$('injectMsg'); msg.className='qa'; msg.classList.remove('hidden'); msg.textContent='Uploading…';
+  try{
+    const body=Object.assign(await eventPayload(),{setActive:$('setActive').checked});
+    if($('vcode').value)body.adminCode=$('vcode').value;
+    const r=await fetch('/api/events',{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+    const j=await r.json(); if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));
+    msg.className='qa ok'; msg.textContent='✓ Saved event “'+j.id+'”'+($('setActive').checked?' and set it active. Open console.html!':'.');
+    loadEventsInto();
+  }catch(e){ msg.className='qa err'; msg.textContent='✕ '+e.message+' — is this the deployed site with Upstash connected? 請確認已部署並連接 Upstash'; }
+};
+
+/* --- workbook export (round-trip archive) --- */
+$('exportwb').onclick=()=>{
+  if(!WORK){toast('Nothing to export yet 未有資料');return;}
+  const ov=overrides();
+  WORK.config.SCHOOL=ov.school;WORK.config.EVENT=ov.event;WORK.config.DATE=ov.date;WORK.config.EVENT_ID=ov.id;
+  WORK.config.SEATS_PER_ROW=ov.seatsPerRow;WORK.config.TOTAL_ROWS=ov.totalRows;WORK.config.GATE_CODE=ov.gateCode;
+  const sheets=toSheets();
+  const wb=XLSX.utils.book_new();
+  ['Config','Awards','Roster','Photos'].forEach(n=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sheets[n]),n));
+  XLSX.writeFile(wb,'PrizeGiving_'+(ov.id||'event')+'_workbook.xlsx');
+  toast('Workbook downloaded — reuse it next year 已下載,明年直接改名單重用');
+};
+
+/* =====================================================================
+   Manage events (same-origin Vercel or a GAS url)
+===================================================================== */
+$('mg_backend').onchange=()=>{ $('mg_url').classList.toggle('hidden',$('mg_backend').value!=='gas');
+  if($('mg_backend').value==='gas'&&!$('mg_url').value){try{$('mg_url').value=localStorage.getItem('pg:gasurl')||'';}catch(e){}} };
+function mgApi(){
+  const gas=$('mg_backend').value==='gas';
+  const base=gas?$('mg_url').value.trim().replace(/\?.*$/,''):'';
+  return {
+    get:async(name,params)=>{ const q=Object.entries(Object.assign(gas?{api:name}:{},params||{})).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+      const u=(gas?base:'/api/'+name)+(q?'?'+q:''); const r=await fetch(u,{cache:'no-store'}); if(!r.ok)throw new Error('HTTP '+r.status); return r.json(); },
+    post:async(name,body)=>{ const u=gas?base+'?api='+name:'/api/'+name;
+      const r=await fetch(u,{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+      const j=await r.json(); if(j&&j.error)throw new Error(j.error); if(!r.ok)throw new Error('HTTP '+r.status); return j; },
+  };
+}
+$('mg_load').onclick=loadEventsInto;
+async function loadEventsInto(){
+  const body=$('eventsBody');
+  body.innerHTML='<p class="muted">Loading…</p>';
+  try{
+    const j=await mgApi().get('events');
+    const evs=j.events||[];
+    if(!evs.length){body.innerHTML='<p class="muted">No events yet 未有活動</p>';return;}
+    let h='<table><thead><tr><th>ID</th><th>活動 Event</th><th>學生</th><th>密碼 Passcode</th><th></th></tr></thead><tbody>';
+    for(const m of evs){
+      const on=m.id===j.active;
+      h+='<tr><td><b>'+esc(m.id)+'</b> '+(on?'<span class="badge on">現行 ACTIVE</span>':'')+'</td>'
+        +'<td>'+esc(m.event||'')+'<div class="muted">'+esc(m.date||'')+'</div></td><td>'+(m.nStudents!=null?m.nStudents:'—')+'</td>'
+        +'<td>'+(m.enc?'<span class="badge on">🔐 已加密 encrypted</span>':m.locked?'<span class="badge on">🔒 已設 set</span>':'<span class="badge warn">未設 none</span>')
+        +'<div><button class="ghost sm" data-mact="code" data-id="'+esc(m.id)+'" style="margin-top:4px">更改密碼 Change</button></div></td>'
+        +'<td class="row" style="gap:6px">'+(on?'':'<button class="ghost sm" data-mact="active" data-id="'+esc(m.id)+'">設為現行 Set active</button>')
+        +'<button class="ghost sm danger" data-mact="del" data-id="'+esc(m.id)+'">刪除 Delete</button></td></tr>';
+    }
+    body.innerHTML=h+'</tbody></table>';
+    body.querySelectorAll('button[data-mact]').forEach(b=>b.onclick=async()=>{
+      const act=b.dataset.mact,id=b.dataset.id;
+      if(act==='del'&&!confirm('刪除活動「'+id+'」及其現場資料? Delete this event and its live state?'))return;
+      let newCode=null;
+      if(act==='code'){
+        newCode=prompt('「'+id+'」的新入場密碼(留空 = 取消密碼保護)。已加密的活動無法在此更改,請於上方以新密碼重新上載。 New passcode (blank = remove); encrypted events must be re-uploaded instead:','');
+        if(newCode===null)return;
+        newCode=newCode.trim();
+        if(newCode&&newCode.length<8&&!confirm('密碼較短('+newCode.length+' 字),建議 8 字以上。仍要使用?\nShort passcode — 8+ characters recommended. Use it anyway?'))return;
+        if(!newCode&&!confirm('取消密碼保護後,任何知道連結的人都能看到全部學生資料。確定?\nWithout a passcode anyone with the link sees every student. Sure?'))return;
+      }
+      let code=''; try{code=localStorage.getItem('pg:admincode')||'';}catch(e){}
+      if(!code){code=prompt('管理密碼 Admin code(未設可留空 blank if none)')||'';}
+      try{
+        const payload=act==='active'?{active:id}:act==='code'?{id,setGateCode:newCode}:{delete:id};
+        if(code)payload.adminCode=code;
+        await mgApi().post('events',payload);
+        try{if(code)localStorage.setItem('pg:admincode',code);}catch(e){}
+        toast(act==='active'?('已將「'+id+'」設為現行活動')
+          :act==='code'?(newCode?'已更改密碼——請通知團隊,已開啟的裝置下次重新載入時需輸入新密碼':'已取消密碼保護')
+          :('已刪除「'+id+'」'));
+        loadEventsInto();
+      }catch(e){
+        if(/加密|encrypted/.test(e.message)) toast('此活動已加密——請於上方以新密碼重新上載整個活動');
+        else { try{localStorage.removeItem('pg:admincode');}catch(_){} toast('失敗 Failed: '+e.message); }
+      }
+    });
+  }catch(e){ body.innerHTML='<p class="muted">Backend not reachable 後台未能連線 — '+esc(e.message)+'</p>'; }
+}
+
+$('reanalyze').onclick=refresh;
+loadEventsInto();
+</script>
+</body>
+</html>
